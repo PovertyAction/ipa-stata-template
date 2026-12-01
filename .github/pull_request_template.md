@@ -1,43 +1,60 @@
-# Pull Request Summary 🚀
+<!-- pr-type: fix-maintenance -->
+<!--
+TEMPLATE: Code fix / maintenance (default). Use for bug fixes, refactors, tooling,
+dependencies, and documentation.
 
-## What does this PR do? 📝
+Data cleaning or analysis work? Switch template before filling this in:
+  - Add ?template=data-cleaning.md or ?template=analysis.md to the end of the PR URL, or
+  - Run: gh pr create --template data-cleaning.md
 
-<!-- A clear and concise description of the changes introduced in this pull request -->
+Text inside these comment markers is guidance and stays hidden in the posted PR.
+Never paste survey data, respondent names, IDs, phone numbers, or GPS coordinates here.
+Full guide: .github/CONTRIBUTING.md
+-->
 
-## Why is this change needed? 🤔
+## Summary
 
-<!-- Describe the motivation or context for this pull request -->
+<!-- One to three lines: what this PR changes. -->
 
-## How was this implemented? 🛠️
+Closes #
 
-<!-- Explain the approach and implementation details -->
+## Why
 
-## How to test or reproduce? 🧪
+<!-- One or two lines: the problem or request behind this change. -->
 
-<!-- Provide steps to test or reproduce the changes -->
+## How It Was Tested
 
-## Screenshots (if applicable) 📷
+- Command run: <!-- e.g., just stata-run, or just stata-script 03_descriptive_analysis --> <!-- lang: stata -->
+- Data used: <!-- sample | synthetic | project data. Describe it; do not paste it. -->
+- Log checked for errors: <!-- e.g., yes, grep "r(" logs/*.log found no errors --> <!-- lang: stata -->
+- Result: <!-- one line -->
 
-<!-- Add relevant screenshots or GIFs to illustrate the changes -->
+## Data Safety
 
-## Checklist ✅
+- [ ] No data files committed (synthetic sample files in `data/raw/sample_*` excepted)
+- [ ] No personal identifiers in code, comments, logs, or this description
+- [ ] Raw data not modified; any corrections happen in code
 
-- [ ] I have run and tested my changes locally
-- [ ] I have limited this PR to less than 1000 lines of code change (if not, explain why)
-- [ ] I have updated/added tests to cover my changes (if applicable)
-- [ ] I have updated/added requirements to cover my changes (if applicable)
-- [ ] I have run linting and formatting on any code changes (if applicable)
-- [ ] I have updated the documentation (README, etc.) accordingly
+## Behavior Change
 
-## Reviewer Emoji Legend
+- What was broken or is changing: <!-- symptom, e.g., r(111) error in 03_descriptive_analysis.do -->
+- Downstream scripts or outputs affected: <!-- none | list paths -->
+- Renamed variables, datasets, or output paths: <!-- none | old -> new -->
 
-| | `:code:` | Meaning |
-| :-: | :-: | :-- |
-| 😃👍💯 | `:smiley:` `:+1:` `:100:` | I like this... <br /><br /> ...and I want the author to know it! This is a way to highlight positive parts of a code review. |
-| ⭐⭐⭐ | `:star: :star: :star:` | Important to fix before PR can be approved... <br /><br /> And I am providing reasons why it needs to be addressed as well as suggested improvements. |
-| ⭐⭐ | `:star: :star:` | Important to fix but non-blocking for PR approval... <br /><br /> And I am providing suggestions where it could be improved either in this PR or later. |
-| ⭐ | `:star:` | Give this some thought but non-blocking for PR approval... <br /><br /> ...and consider this a suggestion, not a requirement. |
-| ❓ | `:question:` | I have a question. <br /><br /> This should be a fully formed question with sufficient information and context that requires a response. |
-| 📝 | `:memo:` | This is an explanatory note, fun fact, or relevant commentary that does not require any action. |
-| ⛏ | `:pick:` | This is a nitpick. <br /><br /> This does not require any changes and is often better left unsaid. This may include stylistic, formatting, or organization suggestions and should likely be prevented/enforced by linting if they really matter. |
-| ♻️ | `:recycle:` | Suggestion for refactoring. <br /><br /> Should include enough context to be actionable and not be considered a nitpick. |
+## Checks
+
+- [ ] Full pipeline runs end to end (`just stata-run`) <!-- lang: stata -->
+- [ ] Stata linter run on changed do-files (`just lint-stata-file <file>`); CI does not run it <!-- lang: stata -->
+- [ ] Pre-commit hooks pass (`pre-commit run --all-files`)
+- [ ] New packages added to `.config/stata/stata_requirements.txt`, or none added <!-- lang: stata -->
+- [ ] Documentation updated (README, `docs/`, code comments), or not needed
+
+## For Reviewers
+
+**Human reviewer:** confirm the change fixes the cause rather than masking the symptom, that nothing downstream breaks silently, and that the PR is limited to what it says.
+
+**AI reviewer:** run the review lanes in `.github/CONTRIBUTING.md` (section "AI review lanes"). <!-- AI: for this PR type run lanes 1, 2, 5, 6, and 7 (in parallel subagents if the tool supports them); add lanes 3 and 4 if the diff touches data or outputs. Report each finding as path:line with a severity tag from the legend. -->
+
+## Notes
+
+<!-- Optional: open questions, follow-up work, or anything the reviewer should know. -->
