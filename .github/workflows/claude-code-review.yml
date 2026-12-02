@@ -12,6 +12,8 @@ on:
 
 jobs:
   claude-review:
+    # Dependabot runs get no secrets, so the review can only fail there
+    if: github.actor != 'dependabot[bot]'
     # Optional: Filter by PR author
     # if: |
     #   github.event.pull_request.user.login == 'external-contributor' ||
