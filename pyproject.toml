@@ -28,8 +28,15 @@ dependencies = [
 dev = [
     "codespell>=2.4.1",
     "pre-commit>=4.5.1",
+    "pytest>=8.3.0",
     "ruff>=0.16.3",
 ]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+# report helper scripts are plain modules, not a package
+pythonpath = ["reports"]
 
 [tool.ruff]
 line-length = 88
@@ -73,6 +80,8 @@ ignore = [
 # SCons injects these functions at runtime
 "SConstruct" = ["F821"]
 "SConscript" = ["F821"]
+# Tests don't need docstrings on every function
+"tests/**" = ["D"]
 
 [tool.ruff.format]
 docstring-code-format = true
