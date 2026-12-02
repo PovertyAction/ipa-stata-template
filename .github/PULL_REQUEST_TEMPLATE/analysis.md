@@ -5,12 +5,12 @@ tables, and figures.
 
 Text inside these comment markers is guidance and stays hidden in the posted PR.
 Never paste survey data, respondent names, IDs, phone numbers, or GPS coordinates here.
-Full guide: .github/CONTRIBUTING.md
+Writing guide: .github/PR_GUIDELINES.md | Review guide: .github/CONTRIBUTING.md
 -->
 
 ## Summary
 
-<!-- One to three lines: what this PR changes. -->
+<!-- Plain language, one to three lines: what changes for someone using this project. Avoid jargon. -->
 
 Closes #
 
@@ -18,12 +18,20 @@ Closes #
 
 <!-- One or two lines: the research question or request behind this change. -->
 
-## How It Was Tested
+## How to Test
 
-- Command run: <!-- e.g., just stata-run, or just stata-script 04_main_analysis --> <!-- lang: stata -->
-- Data used: <!-- sample | synthetic | project data. Describe it; do not paste it. -->
-- Log checked for errors: <!-- e.g., yes, grep "r(" logs/*.log found no errors --> <!-- lang: stata -->
-- Result: <!-- one line -->
+<!--
+Plain language. Numbered steps a reviewer can follow, one action each, with what to look at.
+The follow-up report (.github/PR_FOLLOWUP_TEMPLATE.md) refers to these step numbers.
+Mark steps that need project data with "(needs project data)".
+-->
+
+Author ran: <!-- commands, data used (sample | synthetic | project), and whether logs were checked for r( errors --> <!-- lang: stata -->
+
+1. <!-- e.g., Run `just stata-script 04_main_analysis` --> <!-- lang: stata -->
+   Expected: <!-- e.g., the log ends with no errors and outputs/tables/main_results.tex is regenerated -->
+2. <!-- next step -->
+   Expected:
 
 ## Data Safety
 
@@ -46,6 +54,15 @@ Key takeaway: one line on what the reader should see (e.g., "treatment raises sa
 - Input dataset: <!-- e.g., data/final/analysis.dta -->
 - Estimation sample: <!-- N and how it is defined -->
 - Specification changes: <!-- none | e.g., added district fixed effects; standard errors clustered by village -->
+
+## Implementation Notes
+
+<!--
+For AI agents and technical reviewers. One line per changed file: what changed and why.
+Add any choice that is not obvious from the code. Technical terms are fine here.
+-->
+
+- `path/to/file`:
 
 ## Checks
 

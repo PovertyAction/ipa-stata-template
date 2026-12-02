@@ -5,12 +5,12 @@ TEMPLATE: Programs and helpers. Use for new or changed reusable programs
 
 Text inside these comment markers is guidance and stays hidden in the posted PR.
 Never paste survey data, respondent names, IDs, phone numbers, or GPS coordinates here.
-Full guide: .github/CONTRIBUTING.md
+Writing guide: .github/PR_GUIDELINES.md | Review guide: .github/CONTRIBUTING.md
 -->
 
 ## Summary
 
-<!-- One to three lines: what this PR changes. -->
+<!-- Plain language, one to three lines: what changes for someone using this project. Avoid jargon. -->
 
 Closes #
 
@@ -18,12 +18,20 @@ Closes #
 
 <!-- One or two lines: the need behind this program, e.g., the same check repeated in three do-files. -->
 
-## How It Was Tested
+## How to Test
 
-- Command run: <!-- e.g., just stata-run, or the example call in the program header --> <!-- lang: stata -->
-- Data used: <!-- sample | synthetic | project data. Describe it; do not paste it. -->
-- Log checked for errors: <!-- e.g., yes, grep "r(" logs/*.log found no errors --> <!-- lang: stata -->
-- Result: <!-- one line -->
+<!--
+Plain language. Numbered steps a reviewer can follow, one action each, with what to look at.
+The follow-up report (.github/PR_FOLLOWUP_TEMPLATE.md) refers to these step numbers.
+Mark steps that need project data with "(needs project data)".
+-->
+
+Author ran: <!-- commands, data used (sample | synthetic | project), and whether logs were checked for r( errors --> <!-- lang: stata -->
+
+1. <!-- e.g., Load data/raw/sample_data.csv and run the example call from the program header --> <!-- lang: stata -->
+   Expected: <!-- e.g., the program finishes without errors and its result matches the one described in the header -->
+2. <!-- e.g., Run the same call with a variable that does not exist -->
+   Expected: <!-- e.g., the program stops with a clear error message naming the variable -->
 
 ## Data Safety
 
@@ -42,6 +50,15 @@ Closes #
 - Callers: <!-- do-files that call it, from grep -rn "<program>" do_files/ -->
 - Breaking change: <!-- none | what changes for existing callers -->
 - New third-party packages: <!-- none | name and minimum version -->
+
+## Implementation Notes
+
+<!--
+For AI agents and technical reviewers. One line per changed file: what changed and why.
+Add any choice that is not obvious from the code. Technical terms are fine here.
+-->
+
+- `path/to/file`:
 
 ## Checks
 
