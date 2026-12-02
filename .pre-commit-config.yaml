@@ -22,11 +22,11 @@ repos:
     hooks:
       - id: codespell
 
-  - repo: https://github.com/DavidAnson/markdownlint-cli2
-    rev: v0.24.2
+  - repo: https://github.com/jolars/panache-pre-commit
+    rev: v3.20.0
     hooks:
-      - id: markdownlint-cli2
-        exclude: ^\.claude/
+      - id: panache-format
+      - id: panache-lint
 
   - repo: https://github.com/fastai/nbdev
     rev: 3.3.38
