@@ -256,20 +256,20 @@ lint-py:
 fmt-py *paths=".":
     uv run ruff format {{ paths }}
 
-# Format all markdown and config files
+# Format markdown and Quarto files
 [group("check")]
-fmt-markdown:
-    markdownlint-cli2 --config {{ justfile_directory() }}/.markdownlint.yaml "**/*.{md,qmd}" "#.venv" --fix
+fmt-md *paths=".":
+    uv run panache format {{ paths }}
 
-# Format a single markdown file, "f"
+# Check markdown/Quarto formatting without changing files
 [group("check")]
-fmt-md f:
-    markdownlint-cli2 --config {{ justfile_directory() }}/.markdownlint.yaml {{ f }} --fix
+fmt-check-md:
+    uv run panache format --check .
 
-# Check format of all markdown files
+# Lint markdown and Quarto files
 [group("check")]
-fmt-check-markdown:
-    markdownlint-cli2 --config {{ justfile_directory() }}/.markdownlint.yaml "**/*.{md,qmd}" "#.venv"
+lint-md:
+    uv run panache lint .
 
 # Lint Stata code with stata_linter
 [group("check")]
@@ -317,7 +317,7 @@ stata-check-linter:
 
 # Format everything
 [group("check")]
-fmt-all: fmt-py fmt-markdown
+fmt-all: fmt-py fmt-md
 
 # Run the test suite
 [group("check")]
@@ -331,7 +331,7 @@ pre-commit-run:
 
 # Run every check that needs no Stata license (lint, tests, hooks)
 [group("check")]
-check-all: lint-py test pre-commit-run
+check-all: lint-py lint-md fmt-check-md test pre-commit-run
 
 # ==============================================================================
 # ADVANCED - Dependency tracking with scons
@@ -411,22 +411,23 @@ help:
 [group("setup")]
 [windows]
 pre-install:
-    winget install astral-sh.uv Git.Git GitHub.cli Posit.Quarto OpenJS.NodeJS
-    npm install -g markdownlint-cli2
+    winget install astral-sh.uv Git.Git GitHub.cli Posit.Quarto
 
 # Install required system tools
 [group("setup")]
 [linux]
 pre-install:
-    brew install uv gh markdownlint-cli2
+    brew install uv gh
 
 # Install required system tools
 [group("setup")]
 [macos]
 pre-install:
-    brew install uv gh markdownlint-cli2
+    brew install uv gh
     brew install --cask quarto
 
 # Backwards-compatible aliases
 
 alias fmt-python := fmt-py
+alias fmt-markdown := fmt-md
+alias fmt-check-markdown := fmt-check-md
