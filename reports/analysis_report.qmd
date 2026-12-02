@@ -5,13 +5,13 @@ author:
   - name: "[Author Name]"
     affiliation: "Innovations for Poverty Action"
 date: today
-# 
+#
 # DOCX OUTPUT WITH CUSTOM COVER PAGE:
 #   To use a custom cover page instead of the auto-generated title:
 #   1. Modify your cover page in: reports/cover_page.docx
 #   2. Render with: just render-docx reports/analysis_report.qmd
 #   3. Find output: reports/analysis_report.docx
-#   
+#
 #
 format:
   html: # docs: https://quarto.org/docs/output-formats/html-basics.html
@@ -51,7 +51,7 @@ execute:
   error: false
 ---
 
-```{python}
+````{python}
 #| label: setup
 #| include: false
 
@@ -420,7 +420,7 @@ def display_table_conditional(table_path, caption="", label=""):
         # Fallback to markdown
         markdown_table = latex_table_to_markdown(tex_content)
         return markdown_table
-```
+````
 
 ::: {.content-visible when-format="docx"}
 ```{=openxml}
@@ -434,14 +434,23 @@ def display_table_conditional(table_path, caption="", label=""):
 
 # Executive Summary
 
-This report presents the results of our data analysis using the IPA Stata Template, which integrates best practices from IPA's Data Cleaning Guide, Data Carpentry Stata Economics curriculum, and modern reproducible research workflows. The analysis pipeline combines traditional econometric methods with state-of-the-art reproducibility tools including statacons for dependency management, ipaplots for IPA-branded visualizations, and Python/Jupyter integration for dynamic report generation.
+This report presents the results of our data analysis using the IPA Stata Template,
+which integrates best practices from IPA's Data Cleaning Guide, Data Carpentry Stata
+Economics curriculum, and modern reproducible research workflows. The analysis pipeline
+combines traditional econometric methods with state-of-the-art reproducibility tools
+including statacons for dependency management, ipaplots for IPA-branded visualizations,
+and Python/Jupyter integration for dynamic report generation.
 
 ## Key Findings
 
-- **Strong Educational Returns**: Robust evidence of 3.7-4.3% income returns per year of education across all model specifications
-- **Complex Gender Dynamics**: Gender income gaps show specification sensitivity, ranging from 1.2% to 16.5%, with evidence of age-interaction effects
-- **Lifecycle Patterns**: Quadratic age-income relationship demonstrates classic human capital accumulation and depreciation patterns
-- **Methodological Excellence**: Comprehensive robustness testing and automated reproducible workflow ensures research transparency and reliability
+- **Strong Educational Returns**: Robust evidence of 3.7-4.3% income returns per year of
+  education across all model specifications
+- **Complex Gender Dynamics**: Gender income gaps show specification sensitivity,
+  ranging from 1.2% to 16.5%, with evidence of age-interaction effects
+- **Lifecycle Patterns**: Quadratic age-income relationship demonstrates classic human
+  capital accumulation and depreciation patterns
+- **Methodological Excellence**: Comprehensive robustness testing and automated
+  reproducible workflow ensures research transparency and reliability
 
 ```{=html}
 <hr>
@@ -449,15 +458,21 @@ This report presents the results of our data analysis using the IPA Stata Templa
 
 # Introduction
 
-This analysis demonstrates the implementation of reproducible research practices using a comprehensive Stata workflow that integrates:
+This analysis demonstrates the implementation of reproducible research practices using a
+comprehensive Stata workflow that integrates:
 
 - **IPA Data Standards**: Following IPA's data cleaning and management guidelines
-- **Data Carpentry Methods**: Research-grade programming techniques for data exploration and analysis
-- **Modern Workflow Tools**: statacons for dependency management, ipaplots for visualization
-- **Reproducible Reporting**: Quarto with Python/Jupyter integration for dynamic, programmable reports
-- **Environment Management**: uv virtual environment ensuring reproducible Python dependencies
+- **Data Carpentry Methods**: Research-grade programming techniques for data exploration
+  and analysis
+- **Modern Workflow Tools**: statacons for dependency management, ipaplots for
+  visualization
+- **Reproducible Reporting**: Quarto with Python/Jupyter integration for dynamic,
+  programmable reports
+- **Environment Management**: uv virtual environment ensuring reproducible Python
+  dependencies
 
-The template ensures that all results can be reproduced from raw data through a single command, meeting the highest standards for research transparency and reproducibility.
+The template ensures that all results can be reproduced from raw data through a single
+command, meeting the highest standards for research transparency and reproducibility.
 
 ```{=html}
 <hr>
@@ -465,7 +480,15 @@ The template ensures that all results can be reproduced from raw data through a 
 
 # Data collection
 
-Data collection was conducted to gather the information required for the analysis and evaluation of the program. This process included the implementation of structured instruments such as surveys and/or administrative data extraction, targeting the relevant study population during the specified fieldwork period. Data were collected following standardized protocols to ensure consistency across respondents and locations, with quality control measures in place such as enumerator training, supervision, and routine data checks. Any challenges encountered during fieldwork, including non-response or logistical constraints, were documented and addressed to maintain the reliability of the final dataset.
+Data collection was conducted to gather the information required for the analysis and
+evaluation of the program. This process included the implementation of structured
+instruments such as surveys and/or administrative data extraction, targeting the
+relevant study population during the specified fieldwork period. Data were collected
+following standardized protocols to ensure consistency across respondents and locations,
+with quality control measures in place such as enumerator training, supervision, and
+routine data checks. Any challenges encountered during fieldwork, including non-response
+or logistical constraints, were documented and addressed to maintain the reliability of
+the final dataset.
 
 ```{=html}
 <hr>
@@ -475,7 +498,8 @@ Data collection was conducted to gather the information required for the analysi
 
 ## Data Sources
 
-Our analysis uses [describe your data sources here]. The data processing pipeline follows IPA best practices and Data Carpentry methodologies:
+Our analysis uses \[describe your data sources here\]. The data processing pipeline
+follows IPA best practices and Data Carpentry methodologies:
 
 1. **Data Exploration**: Comprehensive inspection using Data Carpentry techniques
 2. **Quality Assessment**: Systematic validation with automated quality checks
@@ -494,7 +518,9 @@ figures_exist = (figures_path / "figure1_income_distribution.pdf").exists()
 
 ```
 
-The analysis sample consists of 30 observations after applying data quality filters and sample restrictions. The following table presents descriptive statistics for key variables in our analysis:
+The analysis sample consists of 30 observations after applying data quality filters and
+sample restrictions. The following table presents descriptive statistics for key
+variables in our analysis:
 
 ::: {.content-visible unless-format="pdf"}
 ```{python}
@@ -516,11 +542,13 @@ print(html_output)
 
 : Descriptive statistics for the full analysis sample {#tbl-descriptive-stats}
 
-*Statistics include mean, standard deviation, minimum, maximum, and observation counts for key variables used in the econometric analysis.*
+*Statistics include mean, standard deviation, minimum, maximum, and observation counts
+for key variables used in the econometric analysis.*
 
 ### Summary Statistics by Gender
 
-To understand potential differences in our key variables by gender, the following table presents summary statistics separately for male and female respondents:
+To understand potential differences in our key variables by gender, the following table
+presents summary statistics separately for male and female respondents:
 
 ::: {.content-visible unless-format="pdf"}
 ```{python}
@@ -542,11 +570,14 @@ print(html_output)
 
 : Descriptive statistics by gender {#tbl-descriptive-gender}
 
-*This breakdown helps identify potential gender differences in income, age, and education that inform our main regression analysis.*
+*This breakdown helps identify potential gender differences in income, age, and
+education that inform our main regression analysis.*
 
 ### Variable Correlations
 
-The following correlation matrix shows the relationships between our main analysis variables, providing insight into potential multicollinearity before proceeding to multivariate analysis:
+The following correlation matrix shows the relationships between our main analysis
+variables, providing insight into potential multicollinearity before proceeding to
+multivariate analysis:
 
 ::: {.content-visible unless-format="pdf"}
 ```{python}
@@ -568,14 +599,15 @@ print(html_output)
 
 : Correlation matrix for main analysis variables {#tbl-correlations}
 
-*Strong correlations may indicate potential multicollinearity concerns addressed in our regression diagnostics.*
+*Strong correlations may indicate potential multicollinearity concerns addressed in our
+regression diagnostics.*
 
 ## Methodology
 
 Our empirical approach follows standard practices in development economics research:
 
 - **Descriptive Analysis**: Comprehensive summary statistics and data exploration
-- **Main Specification**: [Describe your main econometric model]
+- **Main Specification**: \[Describe your main econometric model\]
 - **Robustness Checks**: Alternative specifications and sensitivity analysis
 - **Visualization**: Publication-quality figures using IPA branding standards
 
@@ -589,7 +621,9 @@ Our empirical approach follows standard practices in development economics resea
 
 ### Income Distribution by Gender
 
-@fig-income-distribution shows the distribution of log income by gender in our analysis sample. The figure was generated using the ipaplots theme to maintain IPA branding consistency.
+@fig-income-distribution shows the distribution of log income by gender in our analysis
+sample. The figure was generated using the ipaplots theme to maintain IPA branding
+consistency.
 
 ```{python}
 #| label: fig-income-distribution
@@ -603,13 +637,20 @@ figure_md = display_figure_conditional(
 print(figure_md)
 ```
 
-*Figure 1: Histogram showing the distribution of log income separately for male and female respondents. The overlapping distributions allow for visual comparison of income patterns by gender, revealing the empirical basis for our regression analysis.*
+*Figure 1: Histogram showing the distribution of log income separately for male and
+female respondents. The overlapping distributions allow for visual comparison of income
+patterns by gender, revealing the empirical basis for our regression analysis.*
 
-The income distribution reveals relatively similar patterns between genders, with both showing approximately normal distributions in log space. This supports the use of log-linear regression models in our main analysis.
+The income distribution reveals relatively similar patterns between genders, with both
+showing approximately normal distributions in log space. This supports the use of
+log-linear regression models in our main analysis.
 
 ## Main Regression Results
 
-The following table presents our comprehensive regression analysis examining the relationship between log income and key demographic variables. We present three progressive model specifications to demonstrate robustness and provide insights into different aspects of the income-generating process.
+The following table presents our comprehensive regression analysis examining the
+relationship between log income and key demographic variables. We present three
+progressive model specifications to demonstrate robustness and provide insights into
+different aspects of the income-generating process.
 
 ::: {.content-visible unless-format="pdf"}
 ```{python}
@@ -631,25 +672,40 @@ print(html_output)
 
 : Main regression results showing three model specifications {#tbl-main-results}
 
-*Model 1 provides the basic relationship, Model 2 adds controls and quadratic age terms, and Model 3 includes interaction effects. All models use robust standard errors.*
+*Model 1 provides the basic relationship, Model 2 adds controls and quadratic age terms,
+and Model 3 includes interaction effects. All models use robust standard errors.*
 
 ### Model Interpretation
 
-**Model 1 (Basic Specification)**: The basic model shows a small negative but statistically insignificant gender coefficient (-0.012), suggesting that after controlling for age, female respondents have slightly lower log income, but this difference is not statistically meaningful.
+**Model 1 (Basic Specification)**: The basic model shows a small negative but
+statistically insignificant gender coefficient (-0.012), suggesting that after
+controlling for age, female respondents have slightly lower log income, but this
+difference is not statistically meaningful.
 
-**Model 2 (Extended Controls)**: Adding education and quadratic age terms improves model fit substantially (R² = 0.973). The quadratic age specification captures lifecycle earnings patterns, while education shows strong positive returns (coefficient = 0.037, p < 0.01).
+**Model 2 (Extended Controls)**: Adding education and quadratic age terms improves model
+fit substantially (R² = 0.973). The quadratic age specification captures lifecycle
+earnings patterns, while education shows strong positive returns (coefficient = 0.037, p
+< 0.01).
 
-**Model 3 (Interaction Effects)**: Including gender-age interactions reveals that the gender gap may vary with age, though the interaction term is not statistically significant at conventional levels.
+**Model 3 (Interaction Effects)**: Including gender-age interactions reveals that the
+gender gap may vary with age, though the interaction term is not statistically
+significant at conventional levels.
 
 ### Key Findings
 
-- **Gender Effect**: The gender coefficient ranges from -0.012 to -0.165 across specifications, suggesting female respondents earn 1.2% to 16.5% less than male respondents, though statistical significance varies by model
-- **Age Effect**: Strong positive relationship with income, with evidence of diminishing returns (negative quadratic term in Model 2)
-- **Education Effect**: Robust positive returns to education (~3.7-4.3% per additional year), consistent across specifications
+- **Gender Effect**: The gender coefficient ranges from -0.012 to -0.165 across
+  specifications, suggesting female respondents earn 1.2% to 16.5% less than male
+  respondents, though statistical significance varies by model
+- **Age Effect**: Strong positive relationship with income, with evidence of diminishing
+  returns (negative quadratic term in Model 2)
+- **Education Effect**: Robust positive returns to education (~3.7-4.3% per additional
+  year), consistent across specifications
 
 ## Coefficient Visualization
 
-@fig-coefficients provides a visual representation of our main regression coefficients, making it easy to assess both effect sizes and statistical precision across our three model specifications.
+@fig-coefficients provides a visual representation of our main regression coefficients,
+making it easy to assess both effect sizes and statistical precision across our three
+model specifications.
 
 ```{python}
 #| label: fig-coefficients
@@ -663,15 +719,19 @@ figure_md = display_figure_conditional(
 print(figure_md)
 ```
 
-*Figure 2: Coefficient plot showing estimated effects and 95% confidence intervals for key variables across different model specifications. This visualization facilitates comparison of effect sizes and statistical significance.*
+*Figure 2: Coefficient plot showing estimated effects and 95% confidence intervals for
+key variables across different model specifications. This visualization facilitates
+comparison of effect sizes and statistical significance.*
 
 ## Robustness Analysis
 
-To ensure the reliability of our findings, we conducted extensive robustness checks examining alternative functional forms, estimation methods, and sample definitions.
+To ensure the reliability of our findings, we conducted extensive robustness checks
+examining alternative functional forms, estimation methods, and sample definitions.
 
 ### Alternative Functional Forms
 
-The following table presents results using different functional form assumptions, including linear specifications, semi-log models, and flexible age specifications.
+The following table presents results using different functional form assumptions,
+including linear specifications, semi-log models, and flexible age specifications.
 
 ::: {.content-visible unless-format="pdf"}
 ```{python}
@@ -693,11 +753,13 @@ print(html_output)
 
 : Robustness checks using alternative functional forms {#tbl-robustness-functional}
 
-*Includes linear income models, quadratic age specifications, and spline models to test sensitivity to functional form assumptions.*
+*Includes linear income models, quadratic age specifications, and spline models to test
+sensitivity to functional form assumptions.*
 
 ### Quantile Regression Analysis
 
-To examine whether our results hold across the income distribution, we estimated quantile regressions at the 25th, 50th, and 75th percentiles:
+To examine whether our results hold across the income distribution, we estimated
+quantile regressions at the 25th, 50th, and 75th percentiles:
 
 ::: {.content-visible unless-format="pdf"}
 ```{python}
@@ -723,7 +785,8 @@ print(html_output)
 
 ### Subsample Analysis
 
-The following table examines whether our main findings hold when estimated separately for different demographic groups:
+The following table examines whether our main findings hold when estimated separately
+for different demographic groups:
 
 ::: {.content-visible unless-format="pdf"}
 ```{python}
@@ -745,22 +808,27 @@ print(html_output)
 
 : Subsample analysis by demographic groups {#tbl-robustness-subsamples}
 
-*Separate regressions for male/female respondents and younger/older age groups test whether our pooled results mask important heterogeneity.*
+*Separate regressions for male/female respondents and younger/older age groups test
+whether our pooled results mask important heterogeneity.*
 
 ### Robustness Summary
 
 The robustness checks confirm several key findings:
 
-1. **Functional Form Stability**: Results are consistent across linear and log-linear specifications
-2. **Distributional Effects**: Gender gaps appear largest at the median of the income distribution
+1. **Functional Form Stability**: Results are consistent across linear and log-linear
+   specifications
+2. **Distributional Effects**: Gender gaps appear largest at the median of the income
+   distribution
 3. **Age Heterogeneity**: Education returns are particularly strong for younger workers
-4. **Gender-Specific Patterns**: Both male and female subsamples show positive education returns, though magnitudes differ
+4. **Gender-Specific Patterns**: Both male and female subsamples show positive education
+   returns, though magnitudes differ
 
 ## Regression Diagnostics
 
 ### Residual Analysis
 
-To validate our model assumptions, we examine residual patterns and distributional properties.
+To validate our model assumptions, we examine residual patterns and distributional
+properties.
 
 ```{python}
 #| label: fig-residuals
@@ -774,7 +842,9 @@ figure_md = display_figure_conditional(
 print(figure_md)
 ```
 
-*Figure 3: Residuals plotted against fitted values with lowess smoother (red line). The relatively flat red line around zero suggests that our linear model specification is appropriate and there are no systematic patterns in the residuals.*
+*Figure 3: Residuals plotted against fitted values with lowess smoother (red line). The
+relatively flat red line around zero suggests that our linear model specification is
+appropriate and there are no systematic patterns in the residuals.*
 
 ### Normality Assessment
 
@@ -790,7 +860,9 @@ figure_md = display_figure_conditional(
 print(figure_md)
 ```
 
-*Figure 4: Quantile-quantile plot comparing residual distribution to theoretical normal distribution. Points following the diagonal line indicate normally distributed residuals, supporting the validity of our statistical inference.*
+*Figure 4: Quantile-quantile plot comparing residual distribution to theoretical normal
+distribution. Points following the diagonal line indicate normally distributed
+residuals, supporting the validity of our statistical inference.*
 
 ### Coefficient Stability
 
@@ -806,7 +878,9 @@ figure_md = display_figure_conditional(
 print(figure_md)
 ```
 
-*Figure 5: Visualization showing how key coefficients change across different model specifications and robustness checks. Stability across specifications increases confidence in our findings.*
+*Figure 5: Visualization showing how key coefficients change across different model
+specifications and robustness checks. Stability across specifications increases
+confidence in our findings.*
 
 ## Summary Visualization
 
@@ -822,9 +896,11 @@ figure_md = display_figure_conditional(
 print(figure_md)
 ```
 
-*Figure 6: Comprehensive summary visualization combining key results from descriptive analysis, main regressions, and robustness checks. This multi-panel figure provides a complete overview of our empirical findings.*
+*Figure 6: Comprehensive summary visualization combining key results from descriptive
+analysis, main regressions, and robustness checks. This multi-panel figure provides a
+complete overview of our empirical findings.*
 
----
+----------------------------------------------------------------------------------------
 
 # Discussion
 
@@ -834,51 +910,76 @@ Our comprehensive analysis of income determinants reveals several important patt
 
 ### Gender and Income
 
-The gender coefficients across our specifications suggest a complex relationship between gender and income. While the basic specification shows a small, statistically insignificant gender gap, more complex models reveal larger differences that may be context-dependent. The interaction models suggest that gender gaps may vary with age, highlighting the importance of lifecycle considerations in gender wage analysis.
+The gender coefficients across our specifications suggest a complex relationship between
+gender and income. While the basic specification shows a small, statistically
+insignificant gender gap, more complex models reveal larger differences that may be
+context-dependent. The interaction models suggest that gender gaps may vary with age,
+highlighting the importance of lifecycle considerations in gender wage analysis.
 
 ### Returns to Education
 
-Perhaps the most robust finding across all specifications is the strong positive return to education, with estimates ranging from 3.7% to 4.3% per additional year of schooling. This finding is:
+Perhaps the most robust finding across all specifications is the strong positive return
+to education, with estimates ranging from 3.7% to 4.3% per additional year of schooling.
+This finding is:
 
-1. **Economically Significant**: Returns are substantial and consistent with human capital theory
-2. **Statistically Robust**: Significant across all model specifications and robustness checks
-3. **Policy Relevant**: Suggests education investments yield substantial economic returns
+1. **Economically Significant**: Returns are substantial and consistent with human
+   capital theory
+2. **Statistically Robust**: Significant across all model specifications and robustness
+   checks
+3. **Policy Relevant**: Suggests education investments yield substantial economic
+   returns
 
 ### Age-Income Profiles
 
-The quadratic age specification in Model 2 captures classic lifecycle earnings patterns, with positive but diminishing returns to age. This is consistent with human capital accumulation early in careers followed by depreciation or career plateaus later in life.
+The quadratic age specification in Model 2 captures classic lifecycle earnings patterns,
+with positive but diminishing returns to age. This is consistent with human capital
+accumulation early in careers followed by depreciation or career plateaus later in life.
 
 ## Policy Implications
 
-1. **Education Investment**: Strong returns to education suggest that educational investments, particularly for underrepresented groups, could yield substantial economic benefits
-2. **Gender Equity**: While gender gaps appear modest in our sample, targeted interventions may still be warranted, especially given variation across age groups
-3. **Lifecycle Considerations**: Age-varying returns suggest that timing of interventions matters for maximizing impact
+1. **Education Investment**: Strong returns to education suggest that educational
+   investments, particularly for underrepresented groups, could yield substantial
+   economic benefits
+2. **Gender Equity**: While gender gaps appear modest in our sample, targeted
+   interventions may still be warranted, especially given variation across age groups
+3. **Lifecycle Considerations**: Age-varying returns suggest that timing of
+   interventions matters for maximizing impact
 
 ## Methodological Contributions
 
 This analysis demonstrates the value of:
 
-1. **Comprehensive Robustness Testing**: Multiple specifications and diagnostic tests increase confidence in findings
-2. **Visualization**: Graphical presentation of results enhances interpretation and communication
-3. **Reproducible Workflows**: The automated pipeline ensures results can be verified and extended
+1. **Comprehensive Robustness Testing**: Multiple specifications and diagnostic tests
+   increase confidence in findings
+2. **Visualization**: Graphical presentation of results enhances interpretation and
+   communication
+3. **Reproducible Workflows**: The automated pipeline ensures results can be verified
+   and extended
 
 ## Limitations
 
 Several limitations should be considered when interpreting these results:
 
-- **Sample Size**: With only 30 observations, our statistical power is limited, particularly for detecting smaller effects
-- **Cross-Sectional Design**: We cannot establish causal relationships or account for unobserved heterogeneity
-- **Variable Measurement**: Income and education measures may not capture all relevant dimensions of economic well-being
+- **Sample Size**: With only 30 observations, our statistical power is limited,
+  particularly for detecting smaller effects
+- **Cross-Sectional Design**: We cannot establish causal relationships or account for
+  unobserved heterogeneity
+- **Variable Measurement**: Income and education measures may not capture all relevant
+  dimensions of economic well-being
 - **Selection Issues**: Our sample may not be representative of the broader population
 
 ## Future Research
 
 This analysis opens several avenues for future research:
 
-- **Longitudinal Analysis**: Panel data would allow for better identification of causal effects
-- **Mechanism Studies**: Understanding the pathways through which education affects income
-- **Policy Evaluation**: Experimental or quasi-experimental evaluation of education interventions
-- **Intersectionality**: Examining how gender effects vary by other demographic characteristics
+- **Longitudinal Analysis**: Panel data would allow for better identification of causal
+  effects
+- **Mechanism Studies**: Understanding the pathways through which education affects
+  income
+- **Policy Evaluation**: Experimental or quasi-experimental evaluation of education
+  interventions
+- **Intersectionality**: Examining how gender effects vary by other demographic
+  characteristics
 
 ```{=html}
 <hr>
@@ -886,32 +987,52 @@ This analysis opens several avenues for future research:
 
 # Conclusion
 
-This comprehensive analysis of income determinants demonstrates the power of rigorous empirical methods combined with reproducible research practices. Using a dataset of 30 observations, we conducted a thorough examination of the relationships between gender, age, education, and income through multiple complementary approaches.
+This comprehensive analysis of income determinants demonstrates the power of rigorous
+empirical methods combined with reproducible research practices. Using a dataset of 30
+observations, we conducted a thorough examination of the relationships between gender,
+age, education, and income through multiple complementary approaches.
 
 ## Key Findings
 
 Our analysis reveals three main findings:
 
-1. **Strong Education Returns**: Across all model specifications and robustness checks, we find consistent evidence of substantial returns to education (3.7-4.3% per year), highlighting education's role as a key driver of economic outcomes.
+1. **Strong Education Returns**: Across all model specifications and robustness checks,
+   we find consistent evidence of substantial returns to education (3.7-4.3% per year),
+   highlighting education's role as a key driver of economic outcomes.
 
-2. **Complex Gender Patterns**: Gender effects on income show sensitivity to model specification, with evidence suggesting that gender gaps may vary with age and other demographic factors, warranting nuanced policy approaches.
+2. **Complex Gender Patterns**: Gender effects on income show sensitivity to model
+   specification, with evidence suggesting that gender gaps may vary with age and other
+   demographic factors, warranting nuanced policy approaches.
 
-3. **Lifecycle Effects**: The quadratic relationship between age and income captures important lifecycle dynamics in earnings, with implications for optimal timing of human capital investments.
+3. **Lifecycle Effects**: The quadratic relationship between age and income captures
+   important lifecycle dynamics in earnings, with implications for optimal timing of
+   human capital investments.
 
 ## Methodological Contributions
 
-This project demonstrates the value of integrating traditional econometric analysis with modern reproducible research tools:
+This project demonstrates the value of integrating traditional econometric analysis with
+modern reproducible research tools:
 
-- **Complete Automation**: The entire analysis pipeline from raw data to final report can be executed with a single command
-- **Comprehensive Testing**: Multiple model specifications, robustness checks, and diagnostic tests increase confidence in findings
-- **Transparent Reporting**: All code, data processing steps, and analytical decisions are documented and reproducible
-- **Professional Visualization**: Publication-quality figures and tables follow IPA branding standards
+- **Complete Automation**: The entire analysis pipeline from raw data to final report
+  can be executed with a single command
+- **Comprehensive Testing**: Multiple model specifications, robustness checks, and
+  diagnostic tests increase confidence in findings
+- **Transparent Reporting**: All code, data processing steps, and analytical decisions
+  are documented and reproducible
+- **Professional Visualization**: Publication-quality figures and tables follow IPA
+  branding standards
 
 ## Research Impact
 
-The reproducible workflow implemented in this project establishes a new standard for empirical research in development economics. By combining IPA's data management best practices with cutting-edge computational tools (statacons, Quarto, Python integration), we demonstrate how researchers can achieve both analytical rigor and complete transparency.
+The reproducible workflow implemented in this project establishes a new standard for
+empirical research in development economics. By combining IPA's data management best
+practices with cutting-edge computational tools (statacons, Quarto, Python integration),
+we demonstrate how researchers can achieve both analytical rigor and complete
+transparency.
 
-This approach ensures that all results can be verified, critiqued, and extended by future researchers, contributing to the cumulative progress of social science research and meeting the highest standards for research integrity and reproducibility.
+This approach ensures that all results can be verified, critiqued, and extended by
+future researchers, contributing to the cumulative progress of social science research
+and meeting the highest standards for research integrity and reproducibility.
 
 ```{=html}
 <hr>
@@ -965,7 +1086,8 @@ To replicate this analysis:
    just render-report
    ```
 
-All code and data are available in the project repository following IPA's data sharing guidelines.
+All code and data are available in the project repository following IPA's data sharing
+guidelines.
 
 ## Data Processing Log Summary
 
@@ -991,13 +1113,15 @@ def summarize_logs():
 summarize_logs()
 ```
 
----
+----------------------------------------------------------------------------------------
 
 # References
 
 ::: {#refs}
 :::
 
----
+----------------------------------------------------------------------------------------
 
-*This report was generated using the IPA Stata Template for Reproducible Research. The template integrates IPA data standards, Data Carpentry best practices, and modern reproducible research tools. For more information, see the project documentation.*
+*This report was generated using the IPA Stata Template for Reproducible Research. The
+template integrates IPA data standards, Data Carpentry best practices, and modern
+reproducible research tools. For more information, see the project documentation.*

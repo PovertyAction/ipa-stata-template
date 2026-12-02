@@ -8,9 +8,8 @@ assignees: []
 
 ## Code Review Request
 
-**Author**: [Name of code author]
-**Files to review**: [List of files]
-**Type of review**: [ ] New feature [ ] Bug fix [ ] Refactoring [ ] Documentation
+**Author**: \[Name of code author\] **Files to review**: \[List of files\] **Type of
+review**: \[ \] New feature \[ \] Bug fix \[ \] Refactoring \[ \] Documentation
 
 ## Standards Checklist (based on Gentzkow & Shapiro principles)
 
@@ -61,14 +60,14 @@ assignees: []
 ### Stata-Specific Standards
 
 - [ ] **IPA coding standards followed**
-    - [ ] Lowercase variable names with underscores
-    - [ ] Global macros used for file paths
-    - [ ] Proper use of extended missing values
+  - [ ] Lowercase variable names with underscores
+  - [ ] Global macros used for file paths
+  - [ ] Proper use of extended missing values
 - [ ] **stata_linter passes** (`just lint-stata-file [filename]`)
 - [ ] **Defensive programming implemented**
-    - [ ] Assert statements for data integrity
-    - [ ] Error handling for edge cases
-    - [ ] Input validation
+  - [ ] Assert statements for data integrity
+  - [ ] Error handling for edge cases
+  - [ ] Input validation
 
 ### Performance and Efficiency
 
@@ -89,8 +88,8 @@ assignees: []
 
 ## Action Items
 
-- [ ] [List specific changes requested]
-- [ ] [Additional items as needed]
+- [ ] \[List specific changes requested\]
+- [ ] \[Additional items as needed\]
 
 ## Approval
 
@@ -99,8 +98,9 @@ assignees: []
 - [ ] **Documentation is complete**
 - [ ] **Tests pass successfully**
 
-**Reviewer**: [Name]
-**Date**: [Date]
+**Reviewer**: \[Name\] **Date**: \[Date\]
 
----
-**Note**: This review ensures code follows IPA principles for reproducible, maintainable research code.
+----------------------------------------------------------------------------------------
+
+**Note**: This review ensures code follows IPA principles for reproducible, maintainable
+research code.

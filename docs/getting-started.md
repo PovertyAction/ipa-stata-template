@@ -8,17 +8,17 @@ Start with **Tier 1** (minimal) and add features as needed.
 >
 > NEVER USE AI ASSISTANTS WITH PERSONALLY IDENTIFIABLE DATA.
 >
-> YOU ARE REQUIRED TO REMOVE IDENTIFYING INFORMATION **BEFORE** CONNECTING AI
-> ASSISTANTS OR STORING IN ANY UNENCRYPTED LOCATION.
+> YOU ARE REQUIRED TO REMOVE IDENTIFYING INFORMATION **BEFORE** CONNECTING AI ASSISTANTS
+> OR STORING IN ANY UNENCRYPTED LOCATION.
 
 ## Which Tier Should You Use?
 
-| Tier | Time Investment | Best For                            | Key Benefit                          |
-|------|-----------------|-------------------------------------|--------------------------------------|
-| 1    | 15 min          | Getting started, small projects     | Version control + reproducibility    |
-| 2    | +5 min          | Regular use                         | Simple commands (no path typing)     |
-| 3    | +10 min         | Projects with long runtimes (>5min) | Only rebuild what changed            |
-| 4    | +15 min         | Full-time development               | IDE integration + quality checks     |
+  | Tier | Time Investment | Best For                            | Key Benefit                       |
+  | ---- | --------------- | ----------------------------------- | --------------------------------- |
+  | 1    | 15 min          | Getting started, small projects     | Version control + reproducibility |
+  | 2    | +5 min          | Regular use                         | Simple commands (no path typing)  |
+  | 3    | +10 min         | Projects with long runtimes (>5min) | Only rebuild what changed         |
+  | 4    | +15 min         | Full-time development               | IDE integration + quality checks  |
 
 ## Project File Structure
 
@@ -35,7 +35,7 @@ ipa-stata-template/
 └── ado/              # Local Stata packages
 ```
 
----
+----------------------------------------------------------------------------------------
 
 ## Tier 1: Minimal Setup (Git + Stata + Just)
 
@@ -43,7 +43,9 @@ ipa-stata-template/
 
 ### Installation Checklist (Do these in order)
 
-1. Install Stata 17+: [IPA Box link](https://ipastorage.app.box.com/folder/325607567529?s=ex2qvb00y6lukwo1x3rht0jkuxnbscj8)
+1. Install Stata 17+: [IPA Box
+   link](https://ipastorage.app.box.com/folder/325607567529?s=ex2qvb00y6lukwo1x3rht0jkuxnbscj8)
+
 2. Install Git
 
    **Windows:**
@@ -58,8 +60,8 @@ ipa-stata-template/
    brew install git
    ```
 
-   **Linux or manual install:**
-   [Download from git-scm.com](https://git-scm.com/downloads)
+   **Linux or manual install:** [Download from
+   git-scm.com](https://git-scm.com/downloads)
 
 3. Install Just
 
@@ -75,10 +77,11 @@ ipa-stata-template/
    brew install just
    ```
 
-   **Manual install:**
-   [Download from GitHub releases](https://github.com/casey/just/releases)
+   **Manual install:** [Download from GitHub
+   releases](https://github.com/casey/just/releases)
 
-   > **Note:** After installing Git or Just, you may need to **restart your terminal** for the commands to be recognized.
+   > **Note:** After installing Git or Just, you may need to **restart your terminal**
+   > for the commands to be recognized.
 
 4. (Recommended) Install VS Code
 
@@ -88,13 +91,19 @@ ipa-stata-template/
    winget install --id Microsoft.VisualStudioCode -e
    ```
 
-   **macOS/Linux:**
-   [Download from code.visualstudio.com](https://code.visualstudio.com/download)
+   **macOS/Linux:** [Download from
+   code.visualstudio.com](https://code.visualstudio.com/download)
 
 5. (Recommended) Install VS Code extensions
-   - [Jupyter Extension for VS Code](https://marketplace.visualstudio.com/items?itemName=ms-toolsai.jupyter)
-   - [vscode-stata for running Stata code](https://marketplace.visualstudio.com/items?itemName=kylebutts.vscode-stata)
-   - [GitHub Copilot Chat](https://marketplace.visualstudio.com/items?itemName=GitHub.copilot-chat) or [Claude Code](https://marketplace.visualstudio.com/items?itemName=anthropic.claude-code) for AI assistance
+   - [Jupyter Extension for VS
+     Code](https://marketplace.visualstudio.com/items?itemName=ms-toolsai.jupyter)
+   - [vscode-stata for running Stata
+     code](https://marketplace.visualstudio.com/items?itemName=kylebutts.vscode-stata)
+   - [GitHub Copilot
+     Chat](https://marketplace.visualstudio.com/items?itemName=GitHub.copilot-chat) or
+     [Claude
+     Code](https://marketplace.visualstudio.com/items?itemName=anthropic.claude-code)
+     for AI assistance
 
 ### Setup Steps
 
@@ -175,8 +184,8 @@ global data_root "D:/Dropbox/ProjectName/data"
 global data_root "C:/Users/YourName/Documents/Research/ProjectName/data"
 ```
 
-**Note:** `config.do` is gitignored and never committed to version control. If you
-don't create it, the template defaults to using `data/` in the project root.
+**Note:** `config.do` is gitignored and never committed to version control. If you don't
+create it, the template defaults to using `data/` in the project root.
 
 #### 4. Set up coding environment
 
@@ -208,7 +217,9 @@ Batch mode runs Stata from the command line and automatically creates log files:
 just stata-do demo/stata-demo
 ```
 
-> **What is batch mode?** Running Stata from the command line instead of the GUI. This creates automatic log files that are useful for debugging and working with AI assistants.
+> **What is batch mode?** Running Stata from the command line instead of the GUI. This
+> creates automatic log files that are useful for debugging and working with AI
+> assistants.
 
 ##### Option B: Interactive mode
 
@@ -241,7 +252,8 @@ do do_files/demo/stata-demo.do
 
 **Problem:** `Stata executable not found`
 
-- **Solution:** Check that the path in `.env` exactly matches your Stata installation location. Use forward slashes (`/`) even on Windows.
+- **Solution:** Check that the path in `.env` exactly matches your Stata installation
+  location. Use forward slashes (`/`) even on Windows.
 
 **Problem:** Error about spaces in path
 
@@ -251,7 +263,7 @@ do do_files/demo/stata-demo.do
 
 - **Solution:** Make sure you ran `just stata-setup` from the project root directory
 
----
+----------------------------------------------------------------------------------------
 
 ## Understanding the Full Template Pipeline
 
@@ -279,7 +291,7 @@ Running Stata in batch mode (`stata -e` or via `just` commands) is recommended b
 - Captures all output for debugging
 - More reproducible than interactive execution
 
----
+----------------------------------------------------------------------------------------
 
 ## Tier 2: Add Task Runner
 
@@ -287,7 +299,8 @@ Running Stata in batch mode (`stata -e` or via `just` commands) is recommended b
 
 **What you get:** Simple commands instead of typing full paths
 
-> **Note:** Tier 1 already includes Just installation, so you can skip directly to using the commands.
+> **Note:** Tier 1 already includes Just installation, so you can skip directly to using
+> the commands.
 
 ### Available Commands
 
@@ -312,7 +325,7 @@ just system-info
 
 That's it! No additional installation needed.
 
----
+----------------------------------------------------------------------------------------
 
 ## Tier 3: Add Dependency Tracking
 
@@ -320,12 +333,14 @@ That's it! No additional installation needed.
 
 **What you get:** Incremental builds - only rebuild what changed
 
-> **Incremental builds:** Only re-run scripts whose inputs have changed, saving time on large projects.
+> **Incremental builds:** Only re-run scripts whose inputs have changed, saving time on
+> large projects.
 
 ### When to Use This Tier
 
-Use dependency tracking if your full pipeline takes **more than 5 minutes** and you're frequently
-making changes to individual do-files. For most projects, Tier 1 or 2 is sufficient.
+Use dependency tracking if your full pipeline takes **more than 5 minutes** and you're
+frequently making changes to individual do-files. For most projects, Tier 1 or 2 is
+sufficient.
 
 ### Setup
 
@@ -343,8 +358,7 @@ winget install --id astral-sh.uv -e
 brew install uv
 ```
 
-**Manual install:**
-See [https://docs.astral.sh/uv/](https://docs.astral.sh/uv/)
+**Manual install:** See <https://docs.astral.sh/uv/>
 
 Then sync the Python environment:
 
@@ -372,10 +386,10 @@ data_clean = env.StataBuild(
 )
 ```
 
-If you modify `01_data_cleaning.do`, scons knows to re-run downstream scripts
-but not unrelated ones.
+If you modify `01_data_cleaning.do`, scons knows to re-run downstream scripts but not
+unrelated ones.
 
----
+----------------------------------------------------------------------------------------
 
 ## Tier 4: Full Development Environment
 
@@ -391,7 +405,7 @@ Run the automated setup command:
 just get-started
 ```
 
-This installs everything: `uv`, `git`, `quarto`, `markdownlint`, `nbstata`, Stata packages.
+This installs everything: `uv`, `git`, `quarto`, `panache`, `nbstata`, Stata packages.
 
 ### Features
 
@@ -399,9 +413,12 @@ This installs everything: `uv`, `git`, `quarto`, `markdownlint`, `nbstata`, Stat
 
 Run Stata interactively in VS Code, similar to Ctrl+D workflow:
 
-1. Install the [vscode-stata](https://marketplace.visualstudio.com/items?itemName=kylebutts.vscode-stata) extension
+1. Install the
+   [vscode-stata](https://marketplace.visualstudio.com/items?itemName=kylebutts.vscode-stata)
+   extension
 2. Test with files in `do_files/demo/`
-3. Select the nbstata kernel at `.venv/Scripts/python.exe` (Windows) or `.venv/bin/python` (macOS/Linux)
+3. Select the nbstata kernel at `.venv/Scripts/python.exe` (Windows) or
+   `.venv/bin/python` (macOS/Linux)
 
 #### Code Quality
 
@@ -418,7 +435,7 @@ just render-report  # Generate analysis report
 just preview-report # Preview in browser
 ```
 
----
+----------------------------------------------------------------------------------------
 
 ## Customizing for Your Project
 
@@ -437,7 +454,8 @@ Place raw data in `data/raw/` and update the do-files to reference your files.
 3. Place raw data in `<your-data-path>/raw/`
 
 The template automatically uses your configured path while keeping your code repository
-clean and portable. The `config.do` file is gitignored to protect sensitive path information.
+clean and portable. The `config.do` file is gitignored to protect sensitive path
+information.
 
 ### Update Analysis Scripts
 
@@ -457,7 +475,7 @@ github install PovertyAction/ipaplots
 
 The template automatically uses IPA branding when `ipaplots` is available.
 
----
+----------------------------------------------------------------------------------------
 
 ## Best Practices
 
@@ -482,7 +500,7 @@ Before increasing `maxvar`, consider:
 2. **Reshape to long format**: Wide loops are slow; long operations are fast
 3. **Modularize**: Clean one survey module at a time
 
----
+----------------------------------------------------------------------------------------
 
 ## Troubleshooting
 
@@ -496,8 +514,8 @@ Before increasing `maxvar`, consider:
 - Restart your terminal after installation
 - Ensure you ran `uv sync` to create the Python environment (for scons)
 - Activate the environment manually if needed:
-    - Windows: `.venv/Scripts/activate`
-    - macOS/Linux: `source .venv/bin/activate`
+  - Windows: `.venv/Scripts/activate`
+  - macOS/Linux: `source .venv/bin/activate`
 
 ### Path issues on Windows
 
@@ -517,12 +535,17 @@ Before increasing `maxvar`, consider:
 
 ## Glossary
 
-**Batch mode**: Running Stata from the command line instead of the GUI, which creates automatic log files.
+**Batch mode**: Running Stata from the command line instead of the GUI, which creates
+automatic log files.
 
-**Dependency tracking**: A system that tracks which files depend on other files, so only necessary scripts are re-run when changes are made.
+**Dependency tracking**: A system that tracks which files depend on other files, so only
+necessary scripts are re-run when changes are made.
 
-**Incremental builds**: Only rebuilding outputs that have changed or depend on changed inputs, rather than rebuilding everything from scratch.
+**Incremental builds**: Only rebuilding outputs that have changed or depend on changed
+inputs, rather than rebuilding everything from scratch.
 
-**Virtual environment**: An isolated Python environment that keeps project dependencies separate from system-wide Python packages.
+**Virtual environment**: An isolated Python environment that keeps project dependencies
+separate from system-wide Python packages.
 
-**Task runner**: A tool (like `just`) that provides shortcuts for commonly-used command sequences.
+**Task runner**: A tool (like `just`) that provides shortcuts for commonly-used command
+sequences.

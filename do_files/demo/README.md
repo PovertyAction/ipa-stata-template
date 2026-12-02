@@ -1,7 +1,8 @@
 # nbstata Demo Files
 
-This directory contains demo files for testing the [nbstata](https://hugetim.github.io/nbstata/) kernel connection to Stata.
-All files contain identical Stata code demonstrating core nbstata features.
+This directory contains demo files for testing the
+[nbstata](https://hugetim.github.io/nbstata/) kernel connection to Stata. All files
+contain identical Stata code demonstrating core nbstata features.
 
 ## Requirements
 
@@ -14,7 +15,8 @@ All files contain identical Stata code demonstrating core nbstata features.
 ### `nbstata-demo.do`
 
 Traditional Stata do-file with cell markers for use with the
-[vscode-stata](https://marketplace.visualstudio.com/items?itemName=kylebutts.vscode-stata) extension.
+[vscode-stata](https://marketplace.visualstudio.com/items?itemName=kylebutts.vscode-stata)
+extension.
 
 **Usage:**
 
@@ -24,8 +26,9 @@ Traditional Stata do-file with cell markers for use with the
 
 ### `nbstata-demo.qmd`
 
-Quarto markdown document with Stata code blocks using the nbstata kernel.
-In VS Code, use the [Quarto](https://marketplace.visualstudio.com/items?itemName=quarto.quarto) extension.
+Quarto markdown document with Stata code blocks using the nbstata kernel. In VS Code,
+use the [Quarto](https://marketplace.visualstudio.com/items?itemName=quarto.quarto)
+extension.
 
 **Usage:**
 
@@ -58,14 +61,14 @@ code scripts\demo\nbstata-demo.ipynb
 
 ## Features Demonstrated
 
-| Feature | Description |
-| --------- | ------------- |
-| `%browse` | Interactive data browser widget |
-| `%head N` | Display first N observations |
-| `%tail N` | Display last N observations |
-| `regress` | Regression output display |
-| `twoway` | Graph rendering in notebooks |
-| `etable` | Formatted estimation tables |
+  | Feature   | Description                     |
+  | --------- | ------------------------------- |
+  | `%browse` | Interactive data browser widget |
+  | `%head N` | Display first N observations    |
+  | `%tail N` | Display last N observations     |
+  | `regress` | Regression output display       |
+  | `twoway`  | Graph rendering in notebooks    |
+  | `etable`  | Formatted estimation tables     |
 
 ## Troubleshooting
 
@@ -86,8 +89,8 @@ python -m nbstata.install
 python -c "from nbstata.config import get_config; print(get_config())"
 ```
 
-**Graph not displaying:**
-Ensure your Stata installation supports PNG graph export. Try setting graph dimensions:
+**Graph not displaying:** Ensure your Stata installation supports PNG graph export. Try
+setting graph dimensions:
 
 ```stata
 %set graph_width = 8
@@ -97,5 +100,7 @@ Ensure your Stata installation supports PNG graph export. Try setting graph dime
 ## Documentation
 
 - [nbstata User Guide](https://hugetim.github.io/nbstata/user_guide.html)
-- [Quarto with Jupyter Kernels](https://quarto.org/docs/computations/jupyter-kernels.html)
-- [vscode-stata Extension](https://marketplace.visualstudio.com/items?itemName=stata.stata)
+- [Quarto with Jupyter
+  Kernels](https://quarto.org/docs/computations/jupyter-kernels.html)
+- [vscode-stata
+  Extension](https://marketplace.visualstudio.com/items?itemName=stata.stata)
