@@ -1,8 +1,13 @@
 # Contributing and Reviewing Pull Requests
 
 This guide covers how to open a pull request (PR) in this repository, which PR template
-to use, and what human and AI reviewers check. It applies to the template repository
-and to every project created from it.
+to use, what human and AI reviewers check, and how reviewers report test results. It
+applies to the template repository and to every project created from it.
+
+Two companion files, written for both people and AI agents:
+
+- [PR_GUIDELINES.md](PR_GUIDELINES.md): how to write the PR description, section by section.
+- [PR_FOLLOWUP_TEMPLATE.md](PR_FOLLOWUP_TEMPLATE.md): the report a reviewer posts after testing a PR.
 
 ## Branches
 
@@ -13,8 +18,9 @@ directly to `main`; open a PR.
 
 ## Choose a PR Template
 
-Each template shares the same core sections (Summary, Why, How It Was Tested, Data
-Safety, Checks, For Reviewers, Notes) and adds one block for its type of work.
+Each template shares the same core sections (Summary, Why, How to Test, Data Safety,
+Implementation Notes, Checks, For Reviewers, Notes) and adds one block for its type of
+work.
 
 | Template | Use for | How to load it |
 | :-- | :-- | :-- |
@@ -34,9 +40,12 @@ The template files live in `.github/pull_request_template.md` (default) and
 
 ## Fill In the Template
 
-Keep answers to one line where the template asks for one, and tick only the checks that
-were actually done. Text inside `<!-- -->` markers is guidance; it stays hidden in the
-posted PR, so there is no need to delete it.
+[PR_GUIDELINES.md](PR_GUIDELINES.md) explains who each section is for and how to write
+it, including rules for AI agents that draft PRs. In short: write Summary, Why, and How
+to Test in plain language; give numbered test steps, each with what the reviewer should
+see; put technical detail in Implementation Notes; and tick only the checks that were
+actually done. Text inside `<!-- -->` markers is guidance; it stays hidden in the posted
+PR, so there is no need to delete it.
 
 Never paste survey data, respondent names, IDs, phone numbers, GPS coordinates, or
 other personal information into a PR, its comments, or screenshots. Describe the data
@@ -48,7 +57,8 @@ them: which file, which script produced it, what changed, and the key takeaway.
 
 ## Before Requesting Review
 
-Run these from the project root and report the results in "How It Was Tested":
+Run these from the project root and report them in the "Author ran" line of "How to
+Test":
 
 ```bash
 just stata-run                          # Full pipeline from do_files/00_run.do
@@ -77,9 +87,10 @@ Instructions for AI reviewers:
 
 1. Read the PR description, the diff, and this file. The `pr-type` marker on the first line of the PR description gives the type of work, and the "For Reviewers" section lists the lanes to run.
 2. If the tool supports subagents, run one subagent per lane, in parallel, each reviewing only its lane. Otherwise, review the lanes one at a time.
-3. Report each finding as `path:line`, a one-sentence description, and a severity tag from the legend below. Report "no findings" for a lane that found nothing.
-4. Do not open data files, and never quote data values from logs or outputs. Do not run code that needs project data.
-5. End with a short combined summary: blocking findings first, then the rest.
+3. Before reporting a finding, confirm it against the code: it must point to a specific `path:line`. Drop findings that cannot.
+4. Report each finding as `path:line`, a one-sentence description, and a severity tag from the legend below, following the severity rules after the lane table. Report "no findings" for a lane that found nothing.
+5. Do not open data files, and never quote data values from logs or outputs. Do not run code that needs project data.
+6. End with a short combined summary: blocking findings first, then the rest.
 
 | Lane | What to check |
 | :-- | :-- |
@@ -88,8 +99,16 @@ Instructions for AI reviewers:
 | 3. Data integrity | Keys are checked (`isid`, `verify_keys`); merges and reshapes are followed by `assert` checks; changes in N are explained in the PR; extended missing values (`.d .r .n .o .s`) are used consistently; `datasignature` calls match the datasets they protect. |
 | 4. Outputs | Every output in the PR's Outputs table is written by code in the repository, under `outputs/`; table and figure titles, labels, and notes are present; the stated sample and specification match the code. |
 | 5. Data safety | No data files in the diff (synthetic `data/raw/sample_*` files excepted); no personal identifiers in code, comments, or the description; raw data is read, never overwritten. |
-| 6. Description vs diff | Every claim in the PR description matches the diff; flag changes the description does not mention, and ticked checks that the diff contradicts. |
+| 6. Description vs diff | Every claim in the PR description matches the diff; Implementation Notes cover every changed file; the How to Test steps match the change and can be run as written; flag changes the description does not mention, and ticked checks that the diff contradicts. |
 | 7. Downstream impact (fix / maintenance and programs PRs) | Other scripts that read the changed variables, datasets, programs, or paths; whether a rename, a new program syntax, or a behavior change breaks them silently. |
+
+Severity rules for AI reviewers:
+
+- ⭐⭐⭐ (blocks approval): changes results or the estimation sample, loses or duplicates observations, breaks the pipeline, modifies raw data, or exposes personal identifiers.
+- ⭐⭐ (fix now or later): weakens reproducibility or maintainability without changing current results, such as a hard-coded path, a missing seed, or an undocumented program.
+- ⭐ (suggestion): style, naming, or readability.
+- ❓ (question): the diff alone does not show whether something is a problem.
+- Skip ⛏ nitpicks that a linter would catch.
 
 ## Review Comment Legend
 
@@ -107,11 +126,28 @@ issues from suggestions.
 | ⛏ | `:pick:` | A nitpick that requires no change, often a style or formatting preference that a linter should enforce. |
 | ♻️ | `:recycle:` | A refactoring suggestion, with enough context to act on. |
 
+## Report Test Results
+
+After testing a PR, post a follow-up report so the author knows what worked and what
+did not. Copy [PR_FOLLOWUP_TEMPLATE.md](PR_FOLLOWUP_TEMPLATE.md), fill it in, and post
+it as the body of your GitHub review: Approve if everything worked, Request changes
+otherwise. With the GitHub CLI:
+
+```bash
+gh pr review <number> --request-changes --body-file <filled-report>.md
+```
+
+The report has one row per numbered step in the PR's How to Test section, marked
+worked, failed, or not run. For failures, give the error code and `file:line`, never
+log lines that show data values. AI agents can fill the report from the reviewer's test
+run, and can read a posted report to guide the author through the fixes.
+
 ## For Template Maintainers: Porting to R and Python
 
-The four PR templates are designed to be copied to `ipa-R-template` and
-`ipa-python-template`. Lines that are specific to Stata end with `<!-- lang: stata -->`;
-replace only those lines and the Stata entries in the lane table above.
+The four PR templates and the follow-up template are designed to be copied to
+`ipa-R-template` and `ipa-python-template`. Lines that are specific to Stata end with
+`<!-- lang: stata -->`; replace only those lines, the Stata entries in the lane table
+above, and the Stata paths in [PR_GUIDELINES.md](PR_GUIDELINES.md).
 
 | Item | Stata (this repository) | R | Python |
 | :-- | :-- | :-- | :-- |
