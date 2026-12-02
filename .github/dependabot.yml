@@ -11,6 +11,11 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+    # one weekly PR for all uv bumps instead of one PR per package
+    groups:
+      uv-dependencies:
+        patterns:
+          - "*"
     commit-message:
       prefix: "chore(deps)"
   - package-ecosystem: "github-actions"

@@ -82,10 +82,12 @@ This enables:
 
 ```bash
 just lint-py        # Lint Python code with ruff
-just fmt-python     # Format Python code with ruff
+just fmt-py         # Format Python code with ruff (optionally pass paths)
 just fmt-markdown   # Format all markdown files
 just lint-stata     # Lint Stata do-files with stata_linter
-just fmt-all        # Run all formatting and linting
+just fmt-all        # Format Python and markdown
+just test           # Run the pytest smoke tests
+just check-all      # Lint, tests and all pre-commit hooks (no Stata needed)
 ```
 
 ### Advanced: Dependency Tracking with scons
