@@ -270,6 +270,10 @@ stata-check-linter:
 
 fmt-all: lint-py fmt-python fmt-markdown lint-stata
 
+# Run the test suite
+test *args:
+    uv run pytest {{ args }}
+
 # ==============================================================================
 # ADVANCED - Dependency tracking with scons
 # For large projects where rebuild time matters (>5 min builds)
