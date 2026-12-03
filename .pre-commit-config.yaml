@@ -28,6 +28,11 @@ repos:
       - id: panache-format
       - id: panache-lint
 
+  - repo: https://github.com/zizmorcore/zizmor-pre-commit
+    rev: v1.33.1
+    hooks:
+      - id: zizmor
+
   - repo: https://github.com/fastai/nbdev
     rev: 3.3.38
     hooks:
