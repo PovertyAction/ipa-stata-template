@@ -31,9 +31,13 @@ version 17
 // Function: verify_keys
 // Purpose: Verify unique identifiers meet IPA standards
 // Usage: verify_keys participant_id survey_round
+//        verify_keys id, signame("baseline_livestock")
+// Option signame() records a data signature under logs/signatures/<name>.dta
+// and compares against it on later runs, so you are told when data changed.
+// Give every caller a distinct name, or they overwrite each other.
 capture program drop verify_keys
 program define verify_keys
-    syntax varlist
+    syntax varlist [, SIGname(string)]
 
     di _n(2) "{hline 60}"
     di "UNIQUE KEY VERIFICATION"
@@ -86,9 +90,27 @@ program define verify_keys
         di "  `var': min=" r(min) " max=" r(max)
     }
 
-    // Create data signature for reproducibility
-    datasignature set, reset saving("${logs}/key_signature_`c(current_date)'.dta", replace)
-    di as result "Data signature saved for reproducibility"
+    // Record a data signature for reproducibility, if the caller named one.
+    // Without a name we skip this: a filename shared by every caller would be
+    // overwritten on each call and tell you nothing.
+    if "`signame'" != "" {
+        local sigfile "${logs}/signatures/`signame'.dta"
+
+        // Compare against the previous run before overwriting
+        capture confirm file "`sigfile'"
+        if _rc == 0 {
+            capture datasignature confirm using "`sigfile'"
+            if _rc != 0 {
+                di as error "NOTE: data for `signame' has changed since the last run"
+            }
+            else {
+                di as result "Data signature unchanged since last run (`signame')"
+            }
+        }
+
+        datasignature set, reset saving("`sigfile'", replace)
+        di as result "Data signature recorded: `signame'"
+    }
 
     di "{hline 60}" _n
 end
@@ -212,67 +234,161 @@ end
                     FILE PATH VALIDATION
 ==============================================================================*/
 
+// Function: dir_exists
+// Purpose: Return 1 in r(exists) if a directory exists, 0 otherwise
+// Usage: dir_exists "${data_clean}" followed by  if r(exists) ...
+// Notes: `confirm file "path/."' is the idiom this template used to rely on,
+//        but on Windows it returns 601 even for directories that do exist, so
+//        every folder was reported missing and recreated on every single run.
+//        Mata's direxists() is the portable test.
+capture program drop dir_exists
+program define dir_exists, rclass
+    args path
+
+    mata: st_numscalar("__dx", direxists(st_local("path")))
+    return scalar exists = __dx
+    scalar drop __dx
+end
+
+// Function: make_dir
+// Purpose: Create a directory, including any missing parent directories
+// Usage: make_dir "${data_clean}/baseline"
+// Notes: Stata's own mkdir is not recursive, so this recurses to build the
+//        parents first. Using native mkdir rather than `shell mkdir' avoids
+//        spawning a console window on Windows and the c(os) branching that
+//        went with it. `exit' inside a PROGRAM returns from the program only.
+capture program drop make_dir
+program define make_dir
+    args path
+
+    dir_exists "`path'"
+    if r(exists) exit                  // already exists, nothing to do
+
+    // Build the parent first, if there is one
+    local cut = strrpos("`path'", "/")
+    if `cut' > 1 {
+        local parent = substr("`path'", 1, `cut' - 1)
+        if "`parent'" != "`path'" make_dir "`parent'"
+    }
+
+    capture mkdir "`path'"
+end
+
+// Function: round_scan
+// Purpose: Read a round's cleaning folder and report what is in it
+// Usage: round_scan baseline
+//          local path    "`r(path)'"      // the folder, absolute
+//          local files   "`r(files)'"     // every .do file, in run order
+//          local modules "`r(modules)'"   // topic stems of the module files
+// Notes: The folder's contents ARE the configuration; nothing lists them.
+//        Files run in filename order, which is why 01_import_raw.do runs
+//        first and 99_merge_modules.do runs last. A module NN_<topic>.do
+//        has the stem <topic> and is expected to write <topic>.dta.
+//        Called with no argument, it scans ${round}.
+capture program drop round_scan
+program define round_scan, rclass
+    args rname
+
+    if "`rname'" == "" local rname "${round}"
+
+    // ${rounds} and ${round_folders} are built by _init.do and line up
+    // position by position, so the folder is found by position. The round
+    // name is used rather than the file's own location because Stata has no
+    // c() value for the do-file currently running (c(filename) is the last
+    // dataset used or saved, which is a different thing entirely).
+    local pos : list posof "`rname'" in global(rounds)
+    if `pos' == 0 {
+        di as error "Unknown round: `rname'"
+        di as error "Round folders found under ${cleaning} give: ${rounds}"
+        exit 198
+    }
+
+    local folder : word `pos' of ${round_folders}
+    local path "${cleaning}/`folder'"
+
+    // respectcase: see the long note in _init.do. Listing every entry and
+    // filtering here, rather than matching "*.do", means a file named
+    // Income.DO gets reported instead of silently skipped -- under
+    // respectcase the pattern match is case-sensitive.
+    local entries : dir "`path'" files "*", respectcase
+    local entries : list sort entries
+
+    local files   ""
+    local modules ""
+
+    foreach f of local entries {
+
+        if substr("`f'", 1, 1) == "." continue
+        if strlower(substr("`f'", -3, 3)) != ".do" continue
+
+        if substr("`f'", -3, 3) != ".do" {
+            di as error "`folder'/`f': use a lowercase .do extension."
+            exit 198
+        }
+
+        // The extension was checked by position just above, so validate the
+        // stem on its own. A pattern ending in \.do$ would work, but Stata's
+        // macro parser treats both the backslash and the dollar sign
+        // specially, and that is a trap in a file people copy from.
+        local stem = substr("`f'", 1, length("`f'") - 3)
+
+        if !regexm("`stem'", "^[0-9][0-9]_[A-Za-z0-9_]+$") {
+            di as error _n "Not a usable file name: `folder'/`f'"
+            di as text  "Files in a round folder must be named NN_<name>.do,"
+            di as text  "for example 03_income.do. The number sets the order"
+            di as text  "they run in: 01 is the import, 99 is the merge."
+            exit 198
+        }
+
+        local files "`files' `f'"
+
+        // Anything that is neither the import nor the merge is a topic module.
+        if "`f'" == "01_import_raw.do"    continue
+        if "`f'" == "99_merge_modules.do" continue
+
+        // A missing prefix compares as larger than 98 in Stata, so a stem
+        // that somehow got past the pattern above still stops here.
+        local pfx = real(substr("`stem'", 1, 2))
+        if `pfx' < 2 | `pfx' > 98 {
+            di as error "`folder'/`f': 01_ is reserved for the import and 99_"
+            di as error "for the merge. Number topic modules 02 to 98."
+            exit 198
+        }
+
+        local topic = strlower(regexr("`stem'", "^[0-9][0-9]_", ""))
+        local modules "`modules' `topic'"
+    }
+
+    local files   : list clean files
+    local modules : list clean modules
+
+    return local folder  "`folder'"
+    return local path    "`path'"
+    return local files   "`files'"
+    return local modules "`modules'"
+end
+
 // Function: validate_paths
-// Purpose: Ensure all required directories exist
+// Purpose: Report whether the expected project folders exist
 // Usage: validate_paths
+// Notes: Reports only. _init.do already creates these folders with make_dir,
+//        so this is a diagnostic you run when something looks wrong, not a
+//        step the pipeline depends on.
 capture program drop validate_paths
 program define validate_paths
 
     di _n(2) "{hline 60}"
-    di "VALIDATING PROJECT STRUCTURE"
+    di "PROJECT FOLDERS"
     di "{hline 60}"
 
-    // Validate data directories (may be outside project root)
-    // Process each directory individually to handle paths with spaces
-    local i = 1
-    foreach dir_global in data_raw data_clean data_final {
-        if `i' == 1 local label "raw data"
-        if `i' == 2 local label "clean data"
-        if `i' == 3 local label "final data"
-
-        local dir "${`dir_global'}"
-
-        capture confirm file "`dir'/."
-        if _rc != 0 {
-            di as error "Missing directory: `label' (`dir')"
-            di "Creating directory..."
-
-            // Handle cross-platform mkdir
-            if c(os) == "Windows" {
-                shell mkdir "`dir'"
-            }
-            else {
-                shell mkdir -p "`dir'"
-            }
-            di as result "Created: `label'"
+    foreach dir in "${data_raw}" "${data_clean}" "${data_final}" ///
+                   "${tables}" "${figures}" "${logs}" {
+        dir_exists "`dir'"
+        if r(exists) {
+            di as result "ok     : `dir'"
         }
         else {
-            di as result "Exists: `label' (`dir')"
-        }
-
-        local ++i
-    }
-
-    // Validate output directories (always in project root)
-    local output_dirs outputs/tables outputs/figures logs
-
-    foreach dir in `output_dirs' {
-        capture confirm file "${project_path}/`dir'/."
-        if _rc != 0 {
-            di as error "Missing directory: `dir'"
-            di "Creating directory..."
-
-            // Handle cross-platform mkdir
-            if c(os) == "Windows" {
-                shell mkdir "${project_path}/`dir'"
-            }
-            else {
-                shell mkdir -p "${project_path}/`dir'"
-            }
-            di as result "Created: `dir'"
-        }
-        else {
-            di as result "Exists: `dir'"
+            di as error "MISSING: `dir'"
         }
     }
 
@@ -296,17 +412,25 @@ program define validate_pipeline
     di "{hline 60}"
 
     // Check for required input files (if specified)
-    if "`files'" != "" {
+    //
+    // Callers pass FULL paths, built from the path globals, e.g.
+    //     validate_pipeline, files("${data_raw}/${round}/survey.csv")
+    // Resolving against ${project_path} (as this used to) is wrong as soon as
+    // config.do points data_root at a shared drive outside the repo.
+    //
+    // `foreach ... of local' respects the quoting, so paths containing spaces
+    // survive. The old `foreach ... in' split "Box Sync" into two filenames.
+    if `"`files'"' != "" {
         di _n "Checking required files..."
-        foreach file in `files' {
-            capture confirm file "${project_path}/`file'"
+        foreach file of local files {
+            capture confirm file `"`file'"'
             if _rc != 0 {
-                di as error "CRITICAL: Missing required file: `file'"
+                di as error `"CRITICAL: Missing required file: `file'"'
                 di as error "Pipeline cannot proceed"
                 exit 601
             }
             else {
-                di as result "Found: `file'"
+                di as result `"Found: `file'"'
             }
         }
     }
@@ -341,15 +465,21 @@ end
                     INITIALIZATION MESSAGE
 ==============================================================================*/
 
-di _n(2) "{hline 80}"
-di "FUNCTIONS LOADED"
-di "{hline 80}"
-di "Available functions:"
-di "  verify_keys varlist       - Verify unique identifiers"
-di "  data_quality_report name  - Comprehensive data quality check"
-di "  standard_regression ...   - Standardized regression output"
-di "  validate_paths            - Ensure directory structure"
-di "  validate_pipeline         - Check pipeline dependencies"
-di _n "Usage: Call these functions in your analysis scripts"
-di "Example: verify_keys participant_id survey_round"
-di "{hline 80}" _n
+// Quiet mode is used by `just stata-script' and by scons builds, where this
+// banner is noise. Set `global ipa_quiet "1"' before initializing.
+if "${ipa_quiet}" != "1" {
+    di _n(2) "{hline 80}"
+    di "FUNCTIONS LOADED"
+    di "{hline 80}"
+    di "Available functions:"
+    di "  verify_keys varlist [, signame()] - Verify unique identifiers"
+    di "  data_quality_report name          - Comprehensive data quality check"
+    di "  standard_regression ...           - Standardized regression output"
+    di "  dir_exists path                   - r(exists) = 1 if folder exists"
+    di "  make_dir path                     - Create a folder and its parents"
+    di "  validate_paths                    - Report on folder structure"
+    di "  validate_pipeline                 - Check pipeline dependencies"
+    di _n "Usage: Call these functions in your analysis scripts"
+    di `"Example: verify_keys id, signame("${round}_livestock")"'
+    di "{hline 80}" _n
+}
