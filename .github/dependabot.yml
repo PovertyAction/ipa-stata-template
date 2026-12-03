@@ -3,7 +3,6 @@
 # package ecosystems to update and where the package manifests are located.
 # Please see the documentation for more information:
 # https://docs.github.com/github/administering-a-repository/configuration-options-for-dependency-updates
-# https://containers.dev/guide/dependabot
 
 # All ecosystems use a 7-day cooldown so a compromised upstream release is
 # likely caught before Dependabot proposes it here (zizmor: dependabot-cooldown).
@@ -28,11 +27,5 @@ updates:
       interval: "weekly"
     commit-message:
       prefix: "chore(actions)"
-    cooldown:
-      default-days: 7
-  - package-ecosystem: "devcontainers"
-    directory: "/"
-    schedule:
-      interval: weekly
     cooldown:
       default-days: 7

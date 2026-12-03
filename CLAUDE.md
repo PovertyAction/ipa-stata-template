@@ -82,14 +82,11 @@ enables:
 ### Code Quality and Formatting
 
 ```bash
-just lint-py        # Lint Python code with ruff
-just fmt-py         # Format Python code with ruff (optionally pass paths)
-just fmt-md         # Format markdown/Quarto files with panache
-just lint-md        # Lint markdown/Quarto files with panache
+just lint           # ruff, ty and panache checks (no changes)
+just fmt            # Format Python (ruff) and markdown/Quarto (panache)
 just lint-stata     # Lint Stata do-files with stata_linter
-just fmt-all        # Format Python and markdown/Quarto
 just test           # Run the pytest smoke tests
-just check-all      # Lint, tests and all pre-commit hooks (no Stata needed)
+just check          # Run all prek hooks on all files (no Stata needed)
 ```
 
 ### Advanced: Dependency Tracking with scons
@@ -114,8 +111,8 @@ just build-docs    # Build Quarto documentation
 ### Project Maintenance
 
 ```bash
-just update-reqs   # Update uv.lock and pre-commit hooks
-just clean         # Remove virtual environment
+just update-reqs   # Update uv.lock and prek hooks, then check and test
+just clean         # Remove virtual environment and tool caches
 ```
 
 ## Key Dependencies and Tools
@@ -124,7 +121,9 @@ just clean         # Remove virtual environment
 - **ipaplots**: IPA-branded Stata visualization scheme (recommended for IPA staff)
 - **stata_linter**: World Bank DIME Analytics tool for Stata code quality enforcement
 - **ruff**: Python linting and formatting
-- **pre-commit**: Git hook framework for code quality
+- **ty**: Python type checking
+- **prek**: Git hook runner (reads `.pre-commit-config.yaml`)
+- **actionlint**: GitHub Actions workflow linting (with shellcheck)
 - **codespell**: Spell checking
 - **zizmor**: Static security analysis for GitHub Actions workflows
 - **panache**: Markdown and Quarto formatting and linting (configured in `panache.toml`)
@@ -145,7 +144,7 @@ just clean         # Remove virtual environment
 - Requirements-based Stata package management system for reproducible environments
 - Uses `Justfile` for cross-platform task automation
 - Python virtual environment managed by `uv` in `.venv/`
-- Pre-commit hooks configured for code quality enforcement
+- Git hooks (run by prek) configured for code quality enforcement
 - Supports Windows, macOS, and Linux development environments
 - Ready for Stata analysis workflows through pystatacons integration
 
