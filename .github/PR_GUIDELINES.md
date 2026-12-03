@@ -27,6 +27,7 @@ the rest under Implementation Notes. If the parts are large, split the PR.
 | Summary | Everyone, including people who did not write the code | Plain language, one to three lines: what changes for someone using the project. Link the issue with `Closes #<number>`. |
 | Why | Everyone | The problem, request, or research question behind the change. |
 | How to Test | Human reviewers, and AI agents guiding them | "Author ran" says what the author ran and on which data. Then numbered steps, one action each, each with an "Expected" line saying what the reviewer should see. Mark steps that need project data with "(needs project data)". |
+| Screenshots | Human reviewers | Optional. Before/after images of figures, reports, or anything visual; no images that show data. Delete the section if it does not apply. |
 | Data Safety | Everyone | Tick a box only if it is true for every file in the diff. |
 | Data Changes, Outputs, Program Changes, or Behavior Change | Human reviewers | Facts: paths, N before and after, variable names, key takeaways. |
 | Implementation Notes | AI agents and technical reviewers | One line per changed file: what changed and why. Technical terms are fine here. |

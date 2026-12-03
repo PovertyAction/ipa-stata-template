@@ -145,7 +145,9 @@ run, and can read a posted report to guide the author through the fixes.
 ## For Template Maintainers: Porting to R and Python
 
 The four PR templates and the follow-up template are designed to be copied to
-`ipa-R-template` and `ipa-python-template`. Lines that are specific to Stata end with
+`ipa-R-template` and `ipa-python-template`. The default template
+(`pull_request_template.md`) has no language-specific lines and is copied unchanged. In
+the other templates, lines that are specific to Stata end with
 `<!-- lang: stata -->`; replace only those lines, the Stata entries in the lane table
 above, and the Stata paths in [PR_GUIDELINES.md](PR_GUIDELINES.md).
 

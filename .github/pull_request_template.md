@@ -30,22 +30,30 @@ The follow-up report (.github/PR_FOLLOWUP_TEMPLATE.md) refers to these step numb
 Mark steps that need project data with "(needs project data)".
 -->
 
-Author ran: <!-- commands, data used (sample | synthetic | project), and whether logs were checked for Stata error codes (command in .github/CONTRIBUTING.md) --> <!-- lang: stata -->
+Author ran: <!-- commands, data used (sample | synthetic | project), and whether logs or output were checked for errors -->
 
-1. <!-- e.g., Run `just stata-script 03_descriptive_analysis` --> <!-- lang: stata -->
-   Expected: <!-- e.g., the log ends with no errors and the table in outputs/tables/ has the new column -->
+1. <!-- e.g., Run the script you changed, then the full pipeline -->
+   Expected: <!-- e.g., the run ends with no errors and the changed table has the new column -->
 2. <!-- next step -->
    Expected:
 
+## Screenshots
+
+<!--
+Optional. Before/after images for changes to figures, reports, or anything visual.
+Delete this section if it does not apply. Never include images that show survey data
+or personal identifiers.
+-->
+
 ## Data Safety
 
-- [ ] No data files committed (synthetic sample files in `data/raw/sample_*` excepted)
+- [ ] No data files committed (synthetic sample files excepted)
 - [ ] No personal identifiers in code, comments, logs, or this description
 - [ ] Raw data not modified; any corrections happen in code
 
 ## Behavior Change
 
-- What was broken or is changing: <!-- symptom, e.g., r(111) error in 03_descriptive_analysis.do -->
+- What was broken or is changing: <!-- symptom, e.g., the script stops with an error at the merge step -->
 - Downstream scripts or outputs affected: <!-- none | list paths -->
 - Renamed variables, datasets, or output paths: <!-- none | old -> new -->
 
@@ -60,10 +68,10 @@ Add any choice that is not obvious from the code. Technical terms are fine here.
 
 ## Checks
 
-- [ ] Full pipeline runs end to end (`just stata-run`) <!-- lang: stata -->
-- [ ] Stata linter run on changed do-files (`just lint-stata-file <file>`); CI does not run it <!-- lang: stata -->
+- [ ] Full pipeline or test suite runs end to end
+- [ ] Linter run on changed files
 - [ ] Pre-commit hooks pass (`pre-commit run --all-files`)
-- [ ] New packages added to `.config/stata/stata_requirements.txt`, or none added <!-- lang: stata -->
+- [ ] New dependencies declared in the project's requirements file, or none added
 - [ ] Documentation updated (README, `docs/`, code comments), or not needed
 
 ## For Reviewers

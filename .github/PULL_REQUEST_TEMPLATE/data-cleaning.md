@@ -33,9 +33,17 @@ Author ran: <!-- commands, data used (sample | synthetic | project), and whether
 2. <!-- next step -->
    Expected:
 
+## Screenshots
+
+<!--
+Optional. Before/after images for changes to figures, reports, or anything visual.
+Delete this section if it does not apply. Never include images that show survey data
+or personal identifiers.
+-->
+
 ## Data Safety
 
-- [ ] No data files committed (synthetic sample files in `data/raw/sample_*` excepted)
+- [ ] No data files committed (synthetic sample files excepted)
 - [ ] No personal identifiers in code, comments, logs, or this description
 - [ ] Raw data not modified; any corrections happen in code
 
