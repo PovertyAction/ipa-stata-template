@@ -114,6 +114,13 @@ just update-reqs   # Update uv.lock and pre-commit hooks
 just clean         # Remove virtual environment
 ```
 
+## Pull Requests
+
+- To draft a PR description, follow `.github/PR_GUIDELINES.md`: pick the template from
+  the diff and never report a test, number, or result that was not run or produced.
+- To review a PR, run the AI review lanes in `.github/CONTRIBUTING.md` (section "AI
+  Review Lanes").
+
 ## Key Dependencies and Tools
 
 - **pystatacons**: Primary dependency for Stata integration in Python environment
