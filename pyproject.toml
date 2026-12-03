@@ -28,9 +28,10 @@ dependencies = [
 dev = [
     "codespell>=2.4.1",
     "panache-cli>=3.20.0",
-    "pre-commit>=4.5.1",
+    "prek>=0.5.3,<1.0.0",
     "pytest>=8.3.0",
     "ruff>=0.17.6",
+    "ty>=0.0.57",
 ]
 
 [tool.pytest.ini_options]
@@ -92,3 +93,11 @@ docstring-code-line-length = 88
 builtin = "clear,rare,informal,usage,code,names"
 ignore-words-list = "jupyter,ipa,master,missings,hist,claus,ttest"
 skip = "uv.lock"
+
+[tool.ty.src]
+# do_files/ notebooks run the Stata kernel, not Python
+include = ["reports", "tests"]
+
+[tool.ty.environment]
+# report helper scripts are plain modules, not a package (same as pytest)
+extra-paths = ["reports"]

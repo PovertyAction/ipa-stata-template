@@ -1,6 +1,6 @@
 # Panache: formatter + linter for Markdown and Quarto files
 # docs: https://panache.bz/guide/configuration.html
-flavor = "gfm" # .qmd files are auto-detected as quarto flavor
+flavor = "pandoc" # .qmd files are auto-detected as quarto flavor
 
 exclude = [".claude/", ".venv/", ".quarto/", "_site/", "LICENSE"]
 
@@ -15,3 +15,4 @@ ignore = ["missing-chunk-labels"]
 
 [extensions]
 task-lists = true # keep GitHub PR-template checkboxes intact
+alerts = true # keep GitHub > [!NOTE] callouts on their own line
