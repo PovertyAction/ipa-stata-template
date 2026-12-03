@@ -45,23 +45,10 @@ pipelines, and nothing here depends on them having run.
 
 version 17
 
-/*------------------------------------------------------------------------------
-    PROJECT BOOTSTRAP
-------------------------------------------------------------------------------*/
-local ipa_p "`c(pwd)'"
-forvalues i = 1/10 {
-    capture confirm file "`ipa_p'/do_files/_init.do"
-    if _rc == 0 continue, break
-    local ipa_p "`ipa_p'/.."
-}
-capture confirm file "`ipa_p'/do_files/_init.do"
-if _rc != 0 {
-    di as error "Could not find the project from `c(pwd)'."
-    di as text  `"In Stata: cd "C:/path/to/ipa-stata-template" and run this file again."'
-    exit 601
-}
-do "`ipa_p'/do_files/_init.do" "`ipa_p'"
-/*----------------------------------------------------------------------------*/
+// Set up the session (paths, settings, shared functions). Does nothing if it is
+// already set up. Stata must be running in the project root; profile.do and the
+// just commands take care of that.
+if "${ipa_init}" == "" do "do_files/_init.do"
 
 // Optional argument: a single round to run. Default is every round.
 args round_arg

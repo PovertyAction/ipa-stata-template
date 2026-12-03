@@ -37,7 +37,7 @@ Notes:       - Safe to run twice: after the first run it returns immediately.
 args ipa_root_arg    // project root, passed by the bootstrap block (optional)
 
 // Bump this when you edit this file; open sessions will then re-initialize.
-local INIT_VERSION "2026-12-03b"
+local INIT_VERSION "2026-12-03c"
 
 /*==============================================================================
                     ALREADY INITIALIZED?
@@ -68,7 +68,7 @@ set more off
 // ${ipa_quiet} is kept on purpose: the caller sets it before calling us.
 capture macro drop project_path data_root data_raw data_clean data_final data_temp
 capture macro drop scripts cleaning construct analysis outputs logs tables figures
-capture macro drop rounds round round_folders id seed stata_version ipa_init
+capture macro drop rounds round round_folders skipped_rounds id seed stata_version ipa_init
 
 /*==============================================================================
                     FIND THE PROJECT ROOT
@@ -233,6 +233,12 @@ global figures "${outputs}/figures"
       ${rounds}         baseline     endline
       ${round_folders}  01_baseline  02_endline
 
+  A round whose raw data folder (data/raw/<round>/) is missing or empty is
+  SKIPPED, with a notice, and listed in ${skipped_rounds}. That lets a template
+  or a study keep placeholder folders for rounds that have not been collected
+  yet. Add the raw files and the round is picked up on the next fresh start
+  (run `macro drop ipa_init' first if Stata is already open).
+
 ==============================================================================*/
 
 // respectcase is not cosmetic. On Windows, `: dir' converts every name it
@@ -302,8 +308,45 @@ foreach d of local found {
     local prefixes "`prefixes' `pfx'"
 }
 
-global rounds        : list clean names
-global round_folders : list clean folders
+// Skip rounds that have no raw data yet. A hidden file such as .gitkeep does
+// not count as data.
+local active_names   ""
+local active_folders ""
+local skipped        ""
+local i 0
+foreach n of local names {
+    local ++i
+    local has_data 0
+    local raw_files : dir "${data_raw}/`n'" files "*", respectcase
+    foreach rf of local raw_files {
+        if substr("`rf'", 1, 1) != "." local has_data 1
+    }
+    if `has_data' {
+        local active_names   "`active_names' `n'"
+        local active_folders "`active_folders' `: word `i' of `folders''"
+    }
+    else {
+        local skipped "`skipped' `n'"
+    }
+}
+
+// If NO round has data (a fresh copy of the template, say), skip nothing, so
+// that the pipeline's own input check names the missing files.
+if "`active_names'" == "" {
+    local active_names   "`names'"
+    local active_folders "`folders'"
+    local skipped        ""
+}
+
+global rounds         : list clean active_names
+global round_folders  : list clean active_folders
+global skipped_rounds : list clean skipped
+
+if "${skipped_rounds}" != "" & "${ipa_quiet}" != "1" {
+    foreach n of global skipped_rounds {
+        di as text "Skipping round `n': no raw data in ${data_raw}/`n'/"
+    }
+}
 
 if "${rounds}" == "" {
     di as error _n "No round folders found in ${cleaning}."

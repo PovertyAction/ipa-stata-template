@@ -38,29 +38,13 @@ version 17
 // and passes the round here instead.
 args round_arg
 
-/*------------------------------------------------------------------------------
-    PROJECT BOOTSTRAP
-    Finds the project and runs do_files/_init.do, which defines every global
-    path. _init.do returns immediately if the session is already set up.
-------------------------------------------------------------------------------*/
-local ipa_p "`c(pwd)'"
-forvalues i = 1/10 {
-    capture confirm file "`ipa_p'/do_files/_init.do"
-    if _rc == 0 continue, break
-    local ipa_p "`ipa_p'/.."
-}
-capture confirm file "`ipa_p'/do_files/_init.do"
-if _rc != 0 {
-    di as error "Could not find the project from `c(pwd)'."
-    di as text  `"In Stata: cd "C:/path/to/ipa-stata-template" and run this file again."'
-    exit 601
-}
-do "`ipa_p'/do_files/_init.do" "`ipa_p'"
+// This file is run through 00_run.do (just stata-script <path>) or its master,
+// which set up the session. Stop with a clear message if that has not happened.
+if "${ipa_init}" == "" di as error "Session not set up. Run this file with 00_run.do"
+assert "${ipa_init}" != ""
 
-// _init.do works out ${round} from the round folders, so a round given as an
-// argument has to be applied after it has run, not before.
+// A round given as an argument (scons passes one) overrides the default.
 if "`round_arg'" != "" global round "`round_arg'"
-/*----------------------------------------------------------------------------*/
 
 local r "${round}"
 

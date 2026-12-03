@@ -48,24 +48,10 @@ if "`script_to_run'" != "" {
     global ipa_quiet "1"
 }
 
-/*------------------------------------------------------------------------------
-    PROJECT BOOTSTRAP
-------------------------------------------------------------------------------*/
-local ipa_p "`c(pwd)'"
-forvalues i = 1/10 {
-    capture confirm file "`ipa_p'/do_files/_init.do"
-    if _rc == 0 continue, break
-    local ipa_p "`ipa_p'/.."
-}
-capture confirm file "`ipa_p'/do_files/_init.do"
-if _rc != 0 {
-    di as error "Could not find the project from `c(pwd)'."
-    di as text  `"In Stata: cd "C:/path/to/ipa-stata-template" and run this file again."'
-    di as text  "From a terminal in the project folder: just stata-run"
-    exit 601
-}
-do "`ipa_p'/do_files/_init.do" "`ipa_p'"
-/*----------------------------------------------------------------------------*/
+// Set up the session (paths, settings, shared functions). Does nothing if it is
+// already set up. Stata must be running in the project root; profile.do and the
+// just commands take care of that.
+if "${ipa_init}" == "" do "do_files/_init.do"
 
 if "`script_to_run'" != "" {
 
@@ -108,6 +94,7 @@ di "PROJECT PIPELINE"
 di "{hline 70}"
 di "Project : ${project_path}"
 di "Rounds  : ${rounds}"
+if "${skipped_rounds}" != "" di "Skipped  : ${skipped_rounds}  (no raw data yet)"
 di "Cleaning  : " cond(`run_cleaning',  "YES", "NO")
 di "Construct : " cond(`run_construct', "YES", "NO")
 di "Analysis  : " cond(`run_analysis',  "YES", "NO")
