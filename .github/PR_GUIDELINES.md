@@ -13,8 +13,8 @@ layout; adjust them to the project's own scripts.
 | The PR mainly changes | Template |
 | :-- | :-- |
 | Import, cleaning, merges, reshapes, or variable construction (for example `do_files/01_data_cleaning.do`, `do_files/02*_*.do`) | `data-cleaning.md` |
-| Descriptive statistics, estimation, robustness checks, tables, or figures (for example `do_files/03_*` to `do_files/06_*`) | `analysis.md` |
-| Reusable programs in `do_files/functions.do`, or `.config/stata/stata_requirements.txt` | `programs.md` |
+| Descriptive statistics, estimation, robustness checks, tables, or figures (for example `do_files/03_*` to `do_files/07_*`) | `analysis.md` |
+| Reusable programs in `do_files/functions.do` (including a program moved there from another do-file, such as `07_advanced_programming.do`), or `.config/stata/stata_requirements.txt` | `programs.md` |
 | Anything else: bug fixes, refactors, tooling, dependencies, documentation | default (`pull_request_template.md`) |
 
 If a PR mixes types, use the template for the largest part of the change and describe

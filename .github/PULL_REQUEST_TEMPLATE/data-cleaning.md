@@ -26,7 +26,7 @@ The follow-up report (.github/PR_FOLLOWUP_TEMPLATE.md) refers to these step numb
 Mark steps that need project data with "(needs project data)".
 -->
 
-Author ran: <!-- commands, data used (sample | synthetic | project), and whether logs were checked for r( errors --> <!-- lang: stata -->
+Author ran: <!-- commands, data used (sample | synthetic | project), and whether logs were checked for Stata error codes (command in .github/CONTRIBUTING.md) --> <!-- lang: stata -->
 
 1. <!-- e.g., Run `just stata-script 01_data_cleaning` --> <!-- lang: stata -->
    Expected: <!-- e.g., the log ends with no errors and reports the same number of households as the raw file -->

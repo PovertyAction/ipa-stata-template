@@ -62,7 +62,7 @@ Test":
 
 ```bash
 just stata-run                          # Full pipeline from do_files/00_run.do
-grep -n "r(" logs/*.log                 # Stata error codes in the logs
+grep -nE '^r\([0-9]+\);' logs/*.log     # Stata error codes in the logs
 just lint-stata-file do_files/<file>.do # Stata linter (not run in CI)
 pre-commit run --all-files              # Markdown, spelling, YAML, Python checks (also run in CI)
 ```
@@ -78,7 +78,7 @@ Reviews have two parts. They check different things, and neither replaces the ot
 
 The lanes below apply to any AI reviewer:
 
-- **Claude Code:** the Claude Code Review workflow runs on every PR. To ask for a review that follows the lanes, comment on the PR: `@claude review this PR using the AI review lanes in .github/CONTRIBUTING.md`.
+- **Claude Code:** the Claude Code Review workflow runs on every PR, but it runs the generic `/code-review` and does not read the lanes, so it does not check seeds, data safety, or changes in N. To ask for a review that follows the lanes, comment on the PR: `@claude review this PR using the AI review lanes in .github/CONTRIBUTING.md`.
 - **GitHub Copilot:** add Copilot as a reviewer from the PR's Reviewers menu. Copilot code review reads repository instructions from `.github/copilot-instructions.md`, not from this file, so this repository does not yet point Copilot to the lanes.
 
 ## AI Review Lanes
@@ -155,7 +155,7 @@ above, and the Stata paths in [PR_GUIDELINES.md](PR_GUIDELINES.md).
 | Linter | `just lint-stata-file <file>` (local only) | `lintr`, `styler` | `ruff` (already in pre-commit) |
 | Key checks | `isid`, `verify_keys`, `datasignature` | `anyDuplicated()`, `assertr`, `janitor::get_dupes()` | `DataFrame.duplicated()`, `pandera`, `assert` |
 | Package list | `.config/stata/stata_requirements.txt` | `renv.lock` | `pyproject.toml`, `uv.lock` |
-| Log error check | `grep "r(" logs/*.log` | errors and warnings in the console or `sink()` log | tracebacks in the logging output |
+| Log error check | `grep -nE '^r\([0-9]+\);' logs/*.log` | errors and warnings in the console or `sink()` log | tracebacks in the logging output |
 | Missing values | extended missing values `.d .r .n .o .s` | `NA`, `haven::tagged_na()` | `pd.NA` with documented codes |
 | Seed | `set seed` | `set.seed()` | `numpy.random.default_rng(seed)` |
 

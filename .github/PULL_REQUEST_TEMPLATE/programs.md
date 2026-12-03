@@ -26,7 +26,7 @@ The follow-up report (.github/PR_FOLLOWUP_TEMPLATE.md) refers to these step numb
 Mark steps that need project data with "(needs project data)".
 -->
 
-Author ran: <!-- commands, data used (sample | synthetic | project), and whether logs were checked for r( errors --> <!-- lang: stata -->
+Author ran: <!-- commands, data used (sample | synthetic | project), and whether logs were checked for Stata error codes (command in .github/CONTRIBUTING.md) --> <!-- lang: stata -->
 
 1. <!-- e.g., Load data/raw/sample_data.csv and run the example call from the program header --> <!-- lang: stata -->
    Expected: <!-- e.g., the program finishes without errors and its result matches the one described in the header -->
@@ -66,7 +66,7 @@ Add any choice that is not obvious from the code. Technical terms are fine here.
 - [ ] Header comment gives purpose, syntax, and an example call, as in `do_files/functions.do`
 - [ ] Example call run on sample data, and bad input stops with a clear error message
 - [ ] All callers updated, and the full pipeline runs end to end (`just stata-run`) <!-- lang: stata -->
-- [ ] New packages listed in `.config/stata/stata_requirements.txt` and installed with `just stata-setup`, not copied into `ado/` <!-- lang: stata -->
+- [ ] New packages listed in `.config/stata/stata_requirements.txt` and installed with `just stata-setup` (not added to `ado/` by hand) <!-- lang: stata -->
 - [ ] Stata linter run on changed do-files (`just lint-stata-file <file>`); CI does not run it <!-- lang: stata -->
 - [ ] Pre-commit hooks pass (`pre-commit run --all-files`)
 

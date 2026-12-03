@@ -30,7 +30,7 @@ The follow-up report (.github/PR_FOLLOWUP_TEMPLATE.md) refers to these step numb
 Mark steps that need project data with "(needs project data)".
 -->
 
-Author ran: <!-- commands, data used (sample | synthetic | project), and whether logs were checked for r( errors --> <!-- lang: stata -->
+Author ran: <!-- commands, data used (sample | synthetic | project), and whether logs were checked for Stata error codes (command in .github/CONTRIBUTING.md) --> <!-- lang: stata -->
 
 1. <!-- e.g., Run `just stata-script 03_descriptive_analysis` --> <!-- lang: stata -->
    Expected: <!-- e.g., the log ends with no errors and the table in outputs/tables/ has the new column -->

@@ -26,7 +26,7 @@ The follow-up report (.github/PR_FOLLOWUP_TEMPLATE.md) refers to these step numb
 Mark steps that need project data with "(needs project data)".
 -->
 
-Author ran: <!-- commands, data used (sample | synthetic | project), and whether logs were checked for r( errors --> <!-- lang: stata -->
+Author ran: <!-- commands, data used (sample | synthetic | project), and whether logs were checked for Stata error codes (command in .github/CONTRIBUTING.md) --> <!-- lang: stata -->
 
 1. <!-- e.g., Run `just stata-script 04_main_analysis` --> <!-- lang: stata -->
    Expected: <!-- e.g., the log ends with no errors and outputs/tables/main_results.tex is regenerated -->
@@ -51,7 +51,7 @@ Key takeaway: one line on what the reader should see (e.g., "treatment raises sa
 | :-- | :-- | :-- | :-- |
 | `outputs/tables/` | `do_files/` | | new / changed / unchanged |
 
-- Input dataset: <!-- e.g., data/final/analysis.dta -->
+- Input dataset: <!-- e.g., data/final/analysis_data.dta -->
 - Estimation sample: <!-- N and how it is defined -->
 - Specification changes: <!-- none | e.g., added district fixed effects; standard errors clustered by village -->
 
@@ -66,7 +66,7 @@ Add any choice that is not obvious from the code. Technical terms are fine here.
 
 ## Checks
 
-- [ ] Outputs regenerated from a clean run (`just stata-clean`, then `just stata-run`) <!-- lang: stata -->
+- [ ] Outputs regenerated from a clean run (delete the contents of `outputs/`, or run `just stata-clean` if you use scons, then `just stata-run`) <!-- lang: stata -->
 - [ ] Every output in the table is written by code in this repository, under `outputs/`
 - [ ] Every random step (bootstrap, permutation, simulation, `runiform()`) has a `set seed` before it, and sorts with ties use a unique key or `sort, stable` <!-- lang: stata -->
 - [ ] Tables and figures have titles, labels, and notes (sample, standard errors)
