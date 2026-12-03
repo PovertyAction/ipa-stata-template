@@ -121,13 +121,13 @@ Copy the example environment file:
 **Windows:**
 
 ```bash
-copy .env-example .env
+copy .env.example .env
 ```
 
 **macOS/Linux:**
 
 ```bash
-cp .env-example .env
+cp .env.example .env
 ```
 
 Open `.env` in a text editor and set your Stata executable path:
@@ -395,7 +395,7 @@ unrelated ones.
 
 **Using dependency tracking?** Add IDE integration and automated quality checks.
 
-**What you get:** Interactive Stata in VS Code, automatic linting, pre-commit hooks
+**What you get:** Interactive Stata in VS Code, automatic linting, git hooks
 
 ### Setup
 
@@ -424,8 +424,8 @@ Run Stata interactively in VS Code, similar to Ctrl+D workflow:
 
 ```bash
 just lint-stata    # Check Stata code quality
-just lint-py       # Check Python code
-just fmt-markdown  # Format markdown files
+just lint          # Check Python, markdown and Quarto files
+just fmt           # Format Python, markdown and Quarto files
 ```
 
 #### Report Generation

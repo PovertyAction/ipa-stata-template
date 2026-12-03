@@ -14,6 +14,9 @@
 set windows-shell := ["powershell.exe", "-NoLogo", "-Command"]
 set dotenv-load
 
+# Scripts print non-ASCII; Windows consoles need UTF-8.
+export PYTHONUTF8 := "1"
+
 # Configuration variables
 
 venv_dir := ".venv"
@@ -43,39 +46,43 @@ system-info:
     @echo "Stata command: {{ stata_cmd }}"
     @echo "Stata options: {{ stata_options }}"
 
-# Remove the virtual environment
+# Remove the virtual environment and tool caches
 [group("setup")]
 [unix]
 clean:
-    rm -rf .venv
+    rm -rf .venv .pytest_cache .ruff_cache
 
-# Remove the virtual environment
+# Remove the virtual environment and tool caches
 [group("setup")]
 [windows]
 clean:
-    if (Test-Path .venv) { Remove-Item -Recurse -Force .venv }
+    Remove-Item -Recurse -Force -ErrorAction SilentlyContinue .venv, .pytest_cache, .ruff_cache
 
 # Install required system tools, build the environment, install Stata packages
 [group("setup")]
-get-started: pre-install venv stata-install-packages
+get-started: pre-install setup stata-install-packages
     @echo "Project setup complete! Virtual environment created and Stata packages installed."
     @echo "To start working, activate the virtual environment:"
     @echo "{{ if os_family() == "windows" { ".venv\\Scripts\\activate" } else { "source .venv/bin/activate" } }}"
 
-# Upgrade locked dependencies and pre-commit hooks
+# Lockfile only: pyproject.toml lower bounds stay put (uv can't bump them).
+# Upgrade Python and hook versions, then lint and test
 [group("setup")]
 update-reqs:
     uv lock --upgrade
     uv sync
-    uv run pre-commit autoupdate
+    uv run prek autoupdate
+    just check
+    just test
 
-# Create/update the virtual environment, configure nbstata, install git hooks
+# Install Python dependencies, configure nbstata, install git hooks, create .env
 [group("setup")]
-venv:
+setup:
     uv sync
     uv run python -m nbstata.install --sys-prefix --conf-file
     uv run python -c "import re;from pathlib import Path;c=Path('.venv/etc/nbstata.conf');d=str(Path(r'{{ stata_cmd }}').parent);e='{{ stata_edition }}';t=re.sub(r'^stata_dir =.*$',lambda m:'stata_dir = '+d,c.read_text(),flags=re.MULTILINE);c.write_text(re.sub(r'^edition =.*$',lambda m:'edition = '+e,t,flags=re.MULTILINE))"
-    uv run pre-commit install
+    uv run prek install
+    uv run python -c "import pathlib, shutil; p = pathlib.Path('.env'); p.exists() or shutil.copy('.env.example', p)"
 
 # Show Stata configuration
 [group("stata")]
@@ -85,7 +92,7 @@ stata-config:
     @echo "Mode: {{ stata_mode }}"
     @echo "Options: {{ stata_options }}"
     @echo ""
-    @echo "To customize, copy .env-example to .env and modify STATA_* variables"
+    @echo "To customize, copy .env.example to .env and modify STATA_* variables"
 
 # Run an individual Stata do-file
 [group("stata")]
@@ -118,14 +125,14 @@ stata-run:
 # Run one-time project setup (install setroot and packages)
 [group("stata")]
 [windows]
-stata-setup: venv
+stata-setup: setup
     @echo "Running one-time project setup..."
     @& "{{ stata_cmd }}" {{ stata_options }} {{ stata_mode }} do "setup.do"
 
 # Run one-time project setup (install setroot and packages)
 [group("stata")]
 [unix]
-stata-setup: venv
+stata-setup: setup
     @echo "Running one-time project setup..."
     "{{ stata_cmd }}" {{ stata_options }} {{ stata_mode }} do "setup.do"
 
@@ -246,30 +253,21 @@ convert-figures:
 # CODE QUALITY & FORMATTING
 # ==============================================================================
 
-# Lint python code
+# Lint, type-check and format-check Python, markdown and Quarto (no changes)
 [group("check")]
-lint-py:
-    uv run ruff check .
-
-# Format python code
-[group("check")]
-fmt-py *paths=".":
-    uv run ruff format {{ paths }}
-
-# Format markdown and Quarto files
-[group("check")]
-fmt-md *paths=".":
-    uv run panache format {{ paths }}
-
-# Check markdown/Quarto formatting without changing files
-[group("check")]
-fmt-check-md:
+lint:
+    uv run ruff check
+    uv run ruff format --check
+    uv run ty check
     uv run panache format --check .
-
-# Lint markdown and Quarto files
-[group("check")]
-lint-md:
     uv run panache lint .
+
+# Format Python, markdown and Quarto files
+[group("check")]
+fmt:
+    uv run ruff check --fix
+    uv run ruff format
+    uv run panache format .
 
 # Lint Stata code with stata_linter
 [group("check")]
@@ -315,23 +313,15 @@ stata-check-linter:
     @echo "Checking for stata_linter installation..."
     @"{{ stata_cmd }}" {{ stata_options }} {{ stata_mode }} "capture which stata_linter; if _rc != 0 { di as error \"stata_linter not installed\"; di \"Install with: just stata-install-packages\" } else { di as result \"stata_linter is installed and ready to use!\" }"
 
-# Format everything
-[group("check")]
-fmt-all: fmt-py fmt-md
-
 # Run the test suite
 [group("check")]
 test *args:
     uv run pytest {{ args }}
 
-# Run all pre-commit hooks against all files
+# Run all git hooks against all files (no Stata needed)
 [group("check")]
-pre-commit-run:
-    uv run pre-commit run --all-files
-
-# Run every check that needs no Stata license (lint, tests, hooks)
-[group("check")]
-check-all: lint-py lint-md fmt-check-md test pre-commit-run
+check:
+    uv run prek run --all-files
 
 # ==============================================================================
 # ADVANCED - Dependency tracking with scons
@@ -425,9 +415,3 @@ pre-install:
 pre-install:
     brew install uv gh
     brew install --cask quarto
-
-# Backwards-compatible aliases
-
-alias fmt-python := fmt-py
-alias fmt-markdown := fmt-md
-alias fmt-check-markdown := fmt-check-md

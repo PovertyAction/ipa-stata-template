@@ -35,8 +35,8 @@ uv run ruff check .
 ### Project Commands
 
 ```bash
-just fmt-python    # Format Python code
-just lint-python   # Lint Python code
+just fmt     # Format Python code (and markdown/Quarto)
+just lint    # Lint Python code (and type-check, markdown/Quarto)
 ```
 
 ## Quick Reference
