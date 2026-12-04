@@ -45,7 +45,8 @@ args step_arg
 // Set up the session (paths, settings, shared functions). Does nothing if it is
 // already set up. Stata must be running in the project root; profile.do and the
 // just commands take care of that.
-if "${ipa_init}" == "" do "do_files/_init.do"
+if "${ipa_setup}" == "" do "do_files/setup.do"
+if "${ipa_init}"  == "" do "do_files/globals.do"
 
 capture log close construct
 log using "${logs}/construct.log", replace text name(construct)

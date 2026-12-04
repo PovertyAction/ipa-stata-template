@@ -8,16 +8,18 @@ Inputs:      data/raw/<round>/survey.csv
 Outputs:     everything the three pipelines produce
 
 Usage:
-  Whole project:   do "do_files/00_run.do"
+  Whole project:   do "do_files/run.do"
                    just stata-run
 
-  One file:        do "do_files/00_run.do" "00_cleaning/01_baseline/03_income"
+  One file:        do "do_files/run.do" "00_cleaning/01_baseline/03_income"
                    just stata-script 00_cleaning/01_baseline/03_income
                    (path relative to do_files/, no .do extension)
 
-  Setup only:      do "do_files/_init.do"
-                   Sets every global path and loads the shared functions, then
-                   leaves you at the prompt to work interactively.
+  Setup only:      do "do_files/run.do" setup
+                   (same as running setup.do, then globals.do, by hand)
+                   Sets up Stata, defines every global path and loads the
+                   shared functions, then leaves you at the prompt to work
+                   interactively.
 
 Structure:
   This file only chains the three pipelines. Each has its own master and runs
@@ -48,10 +50,15 @@ if "`script_to_run'" != "" {
     global ipa_quiet "1"
 }
 
-// Set up the session (paths, settings, shared functions). Does nothing if it is
-// already set up. Stata must be running in the project root; profile.do and the
-// just commands take care of that.
-if "${ipa_init}" == "" do "do_files/_init.do"
+// Set up the session: setup.do (environment, computer), then globals.do (paths,
+// project settings, shared functions). Each does nothing if already done.
+// Stata must be running in the project root; profile.do and the just commands
+// take care of that.
+if "${ipa_setup}" == "" do "do_files/setup.do"
+if "${ipa_init}"  == "" do "do_files/globals.do"
+
+// "setup" as the argument: stop here and leave the session ready to use.
+if "`script_to_run'" == "setup" exit
 
 if "`script_to_run'" != "" {
 
@@ -82,7 +89,7 @@ if "`script_to_run'" != "" {
 ==============================================================================*/
 
 capture log close master
-log using "${logs}/00_run.log", replace text name(master)
+log using "${logs}/run.log", replace text name(master)
 
 // Set to 0 to skip a pipeline. Each pipeline also has its own switches.
 local run_cleaning  = 1

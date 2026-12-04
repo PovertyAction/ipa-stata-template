@@ -11,7 +11,7 @@ Description: Reusable functions implementing IPA best practices
              - Data quality checks and reporting
              - Error handling and defensive programming
 
-Notes:       - Loaded automatically by 00_run.do
+Notes:       - Loaded automatically by globals.do
              - All functions follow abstraction principles
              - Implements IPA and Data Carpentry best practices
 
@@ -291,7 +291,7 @@ program define round_scan, rclass
 
     if "`rname'" == "" local rname "${round}"
 
-    // ${rounds} and ${round_folders} are built by _init.do and line up
+    // ${rounds} and ${round_folders} are built by globals.do and line up
     // position by position, so the folder is found by position. The round
     // name is used rather than the file's own location because Stata has no
     // c() value for the do-file currently running (c(filename) is the last
@@ -306,7 +306,7 @@ program define round_scan, rclass
     local folder : word `pos' of ${round_folders}
     local path "${cleaning}/`folder'"
 
-    // respectcase: see the long note in _init.do. Listing every entry and
+    // respectcase: see the long note in globals.do. Listing every entry and
     // filtering here, rather than matching "*.do", means a file named
     // Income.DO gets reported instead of silently skipped -- under
     // respectcase the pattern match is case-sensitive.
@@ -371,7 +371,7 @@ end
 // Function: validate_paths
 // Purpose: Report whether the expected project folders exist
 // Usage: validate_paths
-// Notes: Reports only. _init.do already creates these folders with make_dir,
+// Notes: Reports only. globals.do already creates these folders with make_dir,
 //        so this is a diagnostic you run when something looks wrong, not a
 //        step the pipeline depends on.
 capture program drop validate_paths
