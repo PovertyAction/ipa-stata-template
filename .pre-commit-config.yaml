@@ -29,7 +29,7 @@ repos:
         exclude: ^\.claude/
 
   - repo: https://github.com/fastai/nbdev
-    rev: 3.3.11
+    rev: 3.3.38
     hooks:
       - id: nbdev-clean
 
