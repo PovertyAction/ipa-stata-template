@@ -18,11 +18,6 @@ Specification:
     (1) treatment alone, plus round fixed effects
     (2) treatment plus the pre-specified controls
 
-Notes:       NOTE ON THE SAMPLE DATA: the template's treatment assignment is a
-             random placeholder (see 01_construct/02a_construct_treatment.do), so
-             the estimates produced here are null by construction. They
-             demonstrate the machinery; they are not results.
-
 ==============================================================================*/
 
 version 17

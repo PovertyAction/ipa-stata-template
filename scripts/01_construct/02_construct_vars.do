@@ -34,7 +34,7 @@ assert "${ipa_init}" != ""
 // This file expects data in memory, so check that before doing anything
 if _N == 0 {
     di as error "No data in memory."
-    di as error "02b_construct_vars.do is run by 00_master_construct.do, which"
+    di as error "02_construct_vars.do is run by 00_master_construct.do, which"
     di as error "loads the panel first. Run that instead of this file alone."
     exit 2000
 }

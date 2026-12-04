@@ -73,10 +73,9 @@ if "`step_arg'" != "" {
 
 // Construct files, in the order they run. Order matters: a later file may use
 // variables an earlier one created. Add new files here.
-// 02a_construct_treatment.do is a PLACEHOLDER that invents a random assignment
-// so the template runs out of the box. Replace it with your real assignment.
 // Names are given without the .do extension; the loop below appends it.
-local construct_files "02a_construct_treatment 02b_construct_vars"
+//
+local construct_files "02_construct_vars"
 
 di _n(2) "{hline 70}"
 di "CONSTRUCT PIPELINE"
@@ -124,7 +123,7 @@ if `do_construct' {
         if _N == 0 {
             di as error "`f'.do left no data in memory."
             di as error "Construct files must not use `clear'. See the header of"
-            di as error "01_construct/02b_construct_vars.do for the rules."
+            di as error "01_construct/02_construct_vars.do for the rules."
             exit 2000
         }
     }
