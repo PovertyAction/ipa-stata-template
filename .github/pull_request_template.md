@@ -1,43 +1,85 @@
-# Pull Request Summary 🚀
+<!-- pr-type: fix-maintenance -->
+<!--
+TEMPLATE: Code fix / maintenance (default). Use for bug fixes, refactors, tooling,
+dependencies, and documentation.
 
-## What does this PR do? 📝
+Data cleaning, analysis, or programs work? Switch template before filling this in:
+  - Add ?template=data-cleaning.md, ?template=analysis.md, or ?template=programs.md to the end of the PR URL, or
+  - Run: gh pr create --template data-cleaning.md
 
-<!-- A clear and concise description of the changes introduced in this pull request -->
+Text inside these comment markers is guidance and stays hidden in the posted PR.
+Never paste survey data, respondent names, IDs, phone numbers, or GPS coordinates here.
+Writing guide: .github/PR_GUIDELINES.md | Review guide: .github/CONTRIBUTING.md
+-->
 
-## Why is this change needed? 🤔
+## Summary
 
-<!-- Describe the motivation or context for this pull request -->
+<!-- Plain language, one to three lines: what changes for someone using this project. Avoid jargon. -->
 
-## How was this implemented? 🛠️
+Closes #
 
-<!-- Explain the approach and implementation details -->
+## Why
 
-## How to test or reproduce? 🧪
+<!-- One or two lines: the problem or request behind this change. -->
 
-<!-- Provide steps to test or reproduce the changes -->
+## How to Test
 
-## Screenshots (if applicable) 📷
+<!--
+Plain language. Numbered steps a reviewer can follow, one action each, with what to look at.
+The follow-up report (.github/PR_FOLLOWUP_TEMPLATE.md) refers to these step numbers.
+Mark steps that need project data with "(needs project data)".
+-->
 
-<!-- Add relevant screenshots or GIFs to illustrate the changes -->
+Author ran: <!-- commands, data used (sample | synthetic | project), and whether logs or output were checked for errors -->
 
-## Checklist ✅
+1. <!-- e.g., Run the script you changed, then the full pipeline -->
+   Expected: <!-- e.g., the run ends with no errors and the changed table has the new column -->
+2. <!-- next step -->
+   Expected:
 
-- [ ] I have run and tested my changes locally
-- [ ] I have limited this PR to less than 1000 lines of code change (if not, explain why)
-- [ ] I have updated/added tests to cover my changes (if applicable)
-- [ ] I have updated/added requirements to cover my changes (if applicable)
-- [ ] I have run linting and formatting on any code changes (if applicable)
-- [ ] I have updated the documentation (README, etc.) accordingly
+## Screenshots
 
-## Reviewer Emoji Legend
+<!--
+Optional. Before/after images for changes to figures, reports, or anything visual.
+Delete this section if it does not apply. Never include images that show survey data
+or personal identifiers.
+-->
 
-| | `:code:` | Meaning |
-| :-: | :-: | :-- |
-| 😃👍💯 | `:smiley:` `:+1:` `:100:` | I like this... <br /><br /> ...and I want the author to know it! This is a way to highlight positive parts of a code review. |
-| ⭐⭐⭐ | `:star: :star: :star:` | Important to fix before PR can be approved... <br /><br /> And I am providing reasons why it needs to be addressed as well as suggested improvements. |
-| ⭐⭐ | `:star: :star:` | Important to fix but non-blocking for PR approval... <br /><br /> And I am providing suggestions where it could be improved either in this PR or later. |
-| ⭐ | `:star:` | Give this some thought but non-blocking for PR approval... <br /><br /> ...and consider this a suggestion, not a requirement. |
-| ❓ | `:question:` | I have a question. <br /><br /> This should be a fully formed question with sufficient information and context that requires a response. |
-| 📝 | `:memo:` | This is an explanatory note, fun fact, or relevant commentary that does not require any action. |
-| ⛏ | `:pick:` | This is a nitpick. <br /><br /> This does not require any changes and is often better left unsaid. This may include stylistic, formatting, or organization suggestions and should likely be prevented/enforced by linting if they really matter. |
-| ♻️ | `:recycle:` | Suggestion for refactoring. <br /><br /> Should include enough context to be actionable and not be considered a nitpick. |
+## Data Safety
+
+- [ ] No data files committed (synthetic sample files excepted)
+- [ ] No personal identifiers in code, comments, logs, or this description
+- [ ] Raw data not modified; any corrections happen in code
+
+## Behavior Change
+
+- What was broken or is changing: <!-- symptom, e.g., the script stops with an error at the merge step -->
+- Downstream scripts or outputs affected: <!-- none | list paths -->
+- Renamed variables, datasets, or output paths: <!-- none | old -> new -->
+
+## Implementation Notes
+
+<!--
+For AI agents and technical reviewers. One line per changed file: what changed and why.
+Add any choice that is not obvious from the code. Technical terms are fine here.
+-->
+
+- `path/to/file`:
+
+## Checks
+
+- [ ] Full pipeline or test suite runs end to end
+- [ ] Linter run on changed files
+- [ ] Pre-commit hooks pass (`pre-commit run --all-files`)
+- [ ] New dependencies declared in the project's requirements file, or none added
+- [ ] Documentation updated (README, `docs/`, code comments), or not needed
+
+## For Reviewers
+
+**Human reviewer:** confirm the change fixes the cause rather than masking the symptom, that nothing downstream breaks silently, and that the PR is limited to what it says.
+
+**AI reviewer:** run the review lanes in `.github/CONTRIBUTING.md` (section "AI review lanes"). <!-- AI: for this PR type run lanes 1, 2, 5, 6, and 7 (in parallel subagents if the tool supports them); add lanes 3 and 4 if the diff touches data or outputs. Report each finding as path:line with a severity tag from the legend. -->
+
+## Notes
+
+<!-- Optional: open questions, follow-up work, or anything the reviewer should know. -->
