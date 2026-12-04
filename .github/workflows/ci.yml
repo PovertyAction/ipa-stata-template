@@ -17,7 +17,7 @@ jobs:
           enable-cache: true
           cache-dependency-glob: "uv.lock"
       - name: Sync uv
-        run: uv sync --locked --all-extras --dev
+        run: uv sync --locked
       - uses: pre-commit/action@v3.0.1
 
   tests:
