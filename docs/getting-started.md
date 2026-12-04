@@ -368,8 +368,7 @@ scons reads the `SConstruct` file which defines dependencies:
 ```python
 # When 01_data_cleaning.do changes, rebuild cleaned_data.dta
 data_clean = env.StataBuild(
-    target='data/clean/cleaned_data.dta',
-    source='do_files/01_data_cleaning.do'
+    target="data/clean/cleaned_data.dta", source="do_files/01_data_cleaning.do"
 )
 ```
 
