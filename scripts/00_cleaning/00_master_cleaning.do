@@ -19,7 +19,7 @@ HOW THIS FILE DECIDES WHAT TO RUN:
   It does not decide. The folders do.
 
       do_files/00_cleaning/01_baseline/        IS the round "baseline"
-      do_files/00_cleaning/01_baseline/*.do    ARE its steps, in filename order
+      do_files/00_cleaning/01_baseline/<step>.do  ARE its steps, in filename order
 
   Adding a survey round means creating a folder; adding a cleaning topic means
   creating a file inside one. Nothing lists rounds or topics anywhere, so there
@@ -48,7 +48,8 @@ version 17
 // Set up the session (paths, settings, shared functions). Does nothing if it is
 // already set up. Stata must be running in the project root; profile.do and the
 // just commands take care of that.
-if "${ipa_init}" == "" do "do_files/_init.do"
+if "${ipa_setup}" == "" do "do_files/setup.do"
+if "${ipa_init}"  == "" do "do_files/globals.do"
 
 // Optional argument: a single round to run. Default is every round.
 args round_arg

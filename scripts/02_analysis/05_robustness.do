@@ -17,9 +17,9 @@ Notes:       Each check varies ONE thing against the main specification in
 
 version 17
 
-// This file is run through 00_run.do (just stata-script <path>) or its master,
+// This file is run through run.do (just stata-script <path>) or its master,
 // which set up the session. Stop with a clear message if that has not happened.
-if "${ipa_init}" == "" di as error "Session not set up. Run this file with 00_run.do"
+if "${ipa_init}" == "" di as error "Session not set up. Run this file with run.do"
 assert "${ipa_init}" != ""
 
 // Analysis specifications (treatment, controls, outcome families)
