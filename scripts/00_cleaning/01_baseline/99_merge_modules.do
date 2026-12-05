@@ -43,19 +43,19 @@ if "`round_arg'" != "" global round "`round_arg'"
 local r "${round}"
 
 // The modules are the NN_<topic>.do files sitting beside this one, in
-// filename order. round_scan reads them; see do_files/functions.do.
+// filename order. round_scan reads them; see scripts/functions.do.
 round_scan "`r'"
 local folder "`r(folder)'"
 local mods   "`r(modules)'"
 
 if "`mods'" == "" {
-    di as error "No topic modules found in do_files/00_cleaning/`folder'/"
+    di as error "No topic modules found in scripts/00_cleaning/`folder'/"
     exit 601
 }
 
 di _n(2) "{hline 70}"
 di "MERGING MODULES FOR ROUND: `r'"
-di "Folder : do_files/00_cleaning/`folder'"
+di "Folder : scripts/00_cleaning/`folder'"
 di "Modules: `mods'"
 di "{hline 70}"
 

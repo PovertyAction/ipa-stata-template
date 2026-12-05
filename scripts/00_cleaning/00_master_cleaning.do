@@ -11,15 +11,15 @@ Outputs:     ${data_temp}/<round>/survey.dta          (imported raw)
              ${data_clean}/<round>/clean_<round>.dta  (the round, merged)
 
 Usage:
-  All rounds:   do "do_files/00_cleaning/00_master_cleaning.do"
-  One round:    do "do_files/00_cleaning/00_master_cleaning.do" baseline
+  All rounds:   do "scripts/00_cleaning/00_master_cleaning.do"
+  One round:    do "scripts/00_cleaning/00_master_cleaning.do" baseline
   Via just:     just stata-clean-data   /   just stata-clean-data baseline
 
 HOW THIS FILE DECIDES WHAT TO RUN:
   It does not decide. The folders do.
 
-      do_files/00_cleaning/01_baseline/        IS the round "baseline"
-      do_files/00_cleaning/01_baseline/<step>.do  ARE its steps, in filename order
+      scripts/00_cleaning/01_baseline/        IS the round "baseline"
+      scripts/00_cleaning/01_baseline/<step>.do  ARE its steps, in filename order
 
   Adding a survey round means creating a folder; adding a cleaning topic means
   creating a file inside one. Nothing lists rounds or topics anywhere, so there
@@ -48,8 +48,8 @@ version 17
 // Set up the session (paths, settings, shared functions). Does nothing if it is
 // already set up. Stata must be running in the project root; profile.do and the
 // just commands take care of that.
-if "${ipa_setup}" == "" do "do_files/setup.do"
-if "${ipa_init}"  == "" do "do_files/globals.do"
+if "${ipa_setup}" == "" do "scripts/setup.do"
+if "${ipa_init}"  == "" do "scripts/globals.do"
 
 // Optional argument: a single round to run. Default is every round.
 args round_arg
@@ -58,7 +58,7 @@ if "`round_arg'" != "" {
     // Check it is a round we know about, so a typo fails here and not later
     if !`: list round_arg in global(rounds)' {
         di as error "Unknown round: `round_arg'"
-        di as text  "Round folders under do_files/00_cleaning/ give: ${rounds}"
+        di as text  "Round folders under scripts/00_cleaning/ give: ${rounds}"
         exit 198
     }
     local round_list "`round_arg'"
@@ -110,7 +110,7 @@ foreach r of local round_list {
     // whichever stale one happened to be left on disk.
     foreach req in 01_import_raw.do 99_merge_modules.do {
         if !`: list req in files' {
-            di as error "Missing: do_files/00_cleaning/`folder'/`req'"
+            di as error "Missing: scripts/00_cleaning/`folder'/`req'"
             di as text  "Every round folder needs both the import and the merge."
             di as text  "Copy the missing one from another round folder."
             exit 601
@@ -118,7 +118,7 @@ foreach r of local round_list {
     }
 
     if "`modules'" == "" {
-        di as error "No topic modules in do_files/00_cleaning/`folder'/"
+        di as error "No topic modules in scripts/00_cleaning/`folder'/"
         di as text  "A round folder needs at least one NN_<topic>.do file,"
         di as text  "numbered between 02 and 98."
         exit 601
@@ -129,7 +129,7 @@ foreach r of local round_list {
 
     di _n(2) "{hline 70}"
     di "ROUND  : `r'"
-    di "FOLDER : do_files/00_cleaning/`folder'"
+    di "FOLDER : scripts/00_cleaning/`folder'"
     di "STEPS  : `files'"
     di "MODULES: `modules'"
     di "{hline 70}"

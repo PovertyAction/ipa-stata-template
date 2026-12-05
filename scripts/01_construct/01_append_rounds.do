@@ -48,7 +48,7 @@ foreach r of local round_list {
         di as error "Missing clean data for round `r'."
         di as error "Expected: ${data_clean}/`r'/clean_`r'.dta"
         di as text  "Run the cleaning pipeline first:"
-        di as text  `"    do "do_files/00_cleaning/00_master_cleaning.do" `r'"'
+        di as text  `"    do "scripts/00_cleaning/00_master_cleaning.do" `r'"'
         exit 601
     }
 }

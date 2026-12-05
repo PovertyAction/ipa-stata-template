@@ -15,7 +15,7 @@ version 17
 clear all
 
 * If Stata was started in this folder, profile.do has already run
-* do_files/_init.do, which isolates the ado path to the project's own ado/
+* scripts/_init.do, which isolates the ado path to the project's own ado/
 * folder. That hides the user's PLUS directory, and `ssc install' needs it.
 * _init.do records where PLUS pointed beforehand, so restore it here.
 if "${ipa_orig_plus}" != "" {
@@ -24,10 +24,35 @@ if "${ipa_orig_plus}" != "" {
     adopath ++ PLUS
 }
 
-* Start logging to logs/ directory
+* Find the project root: the folder holding the .here marker, walking up from
+* the working directory. Plain Stata on purpose, because setroot is installed
+* further down and may not exist yet the first time this file is run.
+local p "`c(pwd)'"
+local found 0
+forvalues i = 1/10 {
+    capture confirm file "`p'/.here"
+    if _rc == 0 {
+        local found 1
+        continue, break
+    }
+    local p "`p'/.."
+}
+if `found' == 0 {
+    display as error "No .here file found above `c(pwd)'."
+    display as error "cd into the project folder and run this file again."
+    exit 601
+}
+
+* Resolve the ".." steps and use "/" (a backslash is Stata's macro escape)
+qui cd "`p'"
+global project_path = subinstr("`c(pwd)'", "\", "/", .)
+
+* Start logging in the project's logs/ folder. The path is absolute on purpose:
+* a relative "logs/" would create a logs folder next to whatever directory
+* Stata happened to be started in.
 local script_name = "setup"
-capture mkdir "logs"
-log using "logs/`script_name'.log", replace text name(`script_name')
+capture mkdir "${project_path}/logs"
+log using "${project_path}/logs/`script_name'.log", replace text name(`script_name')
 
 display as text "{hline 60}"
 display as text "PROJECT SETUP"
@@ -83,15 +108,15 @@ display as text "First change into the project folder (the do-files expect it):"
 display as text `"  cd "${project_path}""'
 display as text ""
 display as text "Run the whole project:"
-display as text `"  do "${project_path}/do_files/00_run.do""'
+display as text `"  do "${project_path}/scripts/run.do""'
 display as text ""
 display as text "Run one pipeline on its own:"
-display as text `"  do "${project_path}/do_files/00_cleaning/00_master_cleaning.do""'
-display as text `"  do "${project_path}/do_files/01_construct/00_master_construct.do""'
-display as text `"  do "${project_path}/do_files/02_analysis/00_master_analysis.do""'
+display as text `"  do "${project_path}/scripts/00_cleaning/00_master_cleaning.do""'
+display as text `"  do "${project_path}/scripts/01_construct/00_master_construct.do""'
+display as text `"  do "${project_path}/scripts/02_analysis/00_master_analysis.do""'
 display as text ""
-display as text "Run a single file (path relative to do_files/, no .do):"
-display as text `"  do "${project_path}/do_files/00_run.do" 00_cleaning/01_baseline/03_income"'
+display as text "Run a single file (path relative to scripts/, no .do):"
+display as text `"  do "${project_path}/scripts/run.do" 00_cleaning/01_baseline/03_income"'
 display as text ""
 display as text "Restart Stata before running the pipeline, so that the project's"
 display as text "own package folder is the one in use."

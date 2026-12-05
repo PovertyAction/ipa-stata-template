@@ -8,14 +8,14 @@ Inputs:      data/raw/<round>/survey.csv
 Outputs:     everything the three pipelines produce
 
 Usage:
-  Whole project:   do "do_files/run.do"
+  Whole project:   do "scripts/run.do"
                    just stata-run
 
-  One file:        do "do_files/run.do" "00_cleaning/01_baseline/03_income"
+  One file:        do "scripts/run.do" "00_cleaning/01_baseline/03_income"
                    just stata-script 00_cleaning/01_baseline/03_income
-                   (path relative to do_files/, no .do extension)
+                   (path relative to scripts/, no .do extension)
 
-  Setup only:      do "do_files/run.do" setup
+  Setup only:      do "scripts/run.do" setup
                    (same as running setup.do, then globals.do, by hand)
                    Sets up Stata, defines every global path and loads the
                    shared functions, then leaves you at the prompt to work
@@ -25,12 +25,12 @@ Structure:
   This file only chains the three pipelines. Each has its own master and runs
   independently of the others:
 
-    do_files/00_cleaning/00_master_cleaning.do     raw  -> clean, per round
-    do_files/01_construct/00_master_construct.do   clean -> panel -> analysis data
-    do_files/02_analysis/00_master_analysis.do     analysis data -> tables, figures
+    scripts/00_cleaning/00_master_cleaning.do     raw  -> clean, per round
+    scripts/01_construct/00_master_construct.do   clean -> panel -> analysis data
+    scripts/02_analysis/00_master_analysis.do     analysis data -> tables, figures
 
   Which rounds exist, and which topics are cleaned, is read from the folders
-  and files under do_files/00_cleaning/. Nothing lists them.
+  and files under scripts/00_cleaning/. Nothing lists them.
   What the analysis estimates is set in 02_analysis/_specs.do.
 
 ==============================================================================*/
@@ -54,8 +54,8 @@ if "`script_to_run'" != "" {
 // project settings, shared functions). Each does nothing if already done.
 // Stata must be running in the project root; profile.do and the just commands
 // take care of that.
-if "${ipa_setup}" == "" do "do_files/setup.do"
-if "${ipa_init}"  == "" do "do_files/globals.do"
+if "${ipa_setup}" == "" do "scripts/setup.do"
+if "${ipa_init}"  == "" do "scripts/globals.do"
 
 // "setup" as the argument: stop here and leave the session ready to use.
 if "`script_to_run'" == "setup" exit
@@ -65,7 +65,7 @@ if "`script_to_run'" != "" {
     capture confirm file "${scripts}/`script_to_run'.do"
     if _rc != 0 {
         di as error "No such file: ${scripts}/`script_to_run'.do"
-        di as text  _n "Give the path relative to do_files/, without .do. For example:"
+        di as text  _n "Give the path relative to scripts/, without .do. For example:"
         di as text  "    just stata-script 00_cleaning/01_baseline/03_income"
         di as text  "    just stata-script 02_analysis/04_results"
         exit 601

@@ -12,7 +12,7 @@ Outputs:     .tex tables in ${tables}
               reads the two characters as the start of a nested comment)
 
 Usage:
-  do "do_files/02_analysis/00_master_analysis.do"
+  do "scripts/02_analysis/00_master_analysis.do"
   just stata-analysis
 
 This pipeline is standalone: given an analysis dataset on disk, it runs without
@@ -31,8 +31,8 @@ version 17
 // Set up the session (paths, settings, shared functions). Does nothing if it is
 // already set up. Stata must be running in the project root; profile.do and the
 // just commands take care of that.
-if "${ipa_setup}" == "" do "do_files/setup.do"
-if "${ipa_init}"  == "" do "do_files/globals.do"
+if "${ipa_setup}" == "" do "scripts/setup.do"
+if "${ipa_init}"  == "" do "scripts/globals.do"
 
 capture log close analysis
 log using "${logs}/analysis.log", replace text name(analysis)
@@ -48,7 +48,7 @@ capture confirm file "${data_final}/analysis_data.dta"
 if _rc != 0 {
     di as error "Missing ${data_final}/analysis_data.dta"
     di as text  "Run the construct pipeline first:"
-    di as text  `"    do "do_files/01_construct/00_master_construct.do""'
+    di as text  `"    do "scripts/01_construct/00_master_construct.do""'
     log close analysis
     exit 601
 }

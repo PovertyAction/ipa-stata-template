@@ -10,7 +10,7 @@ Outputs:     ${data_final}/panel.dta           (rounds appended, raw)
              ${data_final}/analysis_data.dta   (variables constructed)
 
 Usage:
-  do "do_files/01_construct/00_master_construct.do"
+  do "scripts/01_construct/00_master_construct.do"
   just stata-construct
 
 This pipeline is standalone: given clean round data on disk, it runs without
@@ -45,8 +45,8 @@ args step_arg
 // Set up the session (paths, settings, shared functions). Does nothing if it is
 // already set up. Stata must be running in the project root; profile.do and the
 // just commands take care of that.
-if "${ipa_setup}" == "" do "do_files/setup.do"
-if "${ipa_init}"  == "" do "do_files/globals.do"
+if "${ipa_setup}" == "" do "scripts/setup.do"
+if "${ipa_init}"  == "" do "scripts/globals.do"
 
 capture log close construct
 log using "${logs}/construct.log", replace text name(construct)
