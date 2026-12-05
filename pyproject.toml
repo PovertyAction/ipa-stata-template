@@ -29,6 +29,9 @@ dev = [
     "codespell>=2.4.1",
     "pre-commit>=4.5.1",
     "ruff>=0.16.3",
+    # Used by `just lint-stata': DIME's Stata linter writes its report
+    # through pandas + openpyxl, running in this environment.
+    "openpyxl>=3.1.5",
 ]
 
 [tool.ruff]
@@ -80,5 +83,6 @@ docstring-code-line-length = 88
 
 [tool.codespell]
 builtin = "clear,rare,informal,usage,code,names"
-ignore-words-list = "jupyter,ipa,master,missings,hist,claus,ttest"
+# "masters" = the pipelines' master do-files; "mata" = Stata's Mata language
+ignore-words-list = "jupyter,ipa,master,masters,mata,missings,hist,claus,ttest"
 skip = "uv.lock"
