@@ -3,8 +3,8 @@ GLOBALS: PROJECT SETTINGS, PATHS AND SURVEY ROUNDS
 Purpose: Everything specific to this study: id variable, seed, paths, survey
          rounds and shared functions. A project team edits only the PROJECT
          SETTINGS block; the rest is machinery.
-Inputs:  do_files/00_cleaning/<round folders>  (which rounds exist)
-Usage:   do "do_files/setup.do", then do "do_files/globals.do" (run.do does both).
+Inputs:  scripts/00_cleaning/<round folders>  (which rounds exist)
+Usage:   do "scripts/setup.do", then do "scripts/globals.do" (run.do does both).
          Quiet mode: global ipa_quiet "1".   Force a rebuild: macro drop ipa_init
 Notes:   Safe to run twice. Stops with an error if setup.do has not run.
          Does not open a log (masters own logs).
@@ -18,7 +18,7 @@ ALREADY DONE?
 ==============================================================================*/
 
 if "${ipa_setup}" == "" {
-    di as error "Session not set up. Run do_files/setup.do first (or use run.do)."
+    di as error "Session not set up. Run scripts/setup.do first (or use run.do)."
     exit 601
 }
 
@@ -51,7 +51,7 @@ if "${data_clean}" == "" global data_clean "${data_root}/clean"
 if "${data_final}" == "" global data_final "${data_root}/final"
 if "${data_temp}"  == "" global data_temp  "${data_root}/temp"
 
-global scripts   "${project_path}/do_files"
+global scripts   "${project_path}/scripts"
 global cleaning  "${scripts}/00_cleaning"
 global construct "${scripts}/01_construct"
 global analysis  "${scripts}/02_analysis"
@@ -65,7 +65,7 @@ global figures "${outputs}/figures"
 SURVEY ROUNDS
 ==============================================================================*/
 
-// The rounds ARE the folders under do_files/00_cleaning/, named NN_<roundname>
+// The rounds ARE the folders under scripts/00_cleaning/, named NN_<roundname>
 // (01_baseline -> round "baseline"). The prefix sets the survey order and is
 // stripped, so round "baseline" writes to data/clean/baseline/.
 // Results, in matching order: ${rounds} (baseline endline) and ${round_folders}
@@ -153,7 +153,7 @@ global skipped_rounds : list clean skipped
 if "${skipped_rounds}" != "" & "${ipa_quiet}" != "1" di as text "Skipping rounds with no raw data: ${skipped_rounds}"
 
 if "${rounds}" == "" {
-    di as error "No round folders in ${cleaning}. Create at least do_files/00_cleaning/01_baseline/."
+    di as error "No round folders in ${cleaning}. Create at least scripts/00_cleaning/01_baseline/."
     exit 601
 }
 
