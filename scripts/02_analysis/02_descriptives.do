@@ -53,7 +53,7 @@ esttab overall using "${tables}/${tab_descriptives}.tex", ///
     cells("mean(fmt(2)) sd(fmt(2)) min(fmt(2)) max(fmt(2)) count(fmt(0))") ///
     label booktabs nonumber ///
     title("Descriptive statistics, analysis sample") ///
-    note("Sample restricted to the analysis sample defined in 01_construct/02_construct_vars.do.")
+    note("Sample restricted to the analysis sample defined in 01_construct/01_construct_panel.do.")
 
 di as result "Table exported: ${tables}/${tab_descriptives}.tex"
 

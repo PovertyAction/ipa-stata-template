@@ -34,7 +34,7 @@ version 17
 global treatment "treatment"
 
 // The sample restriction applied to every specification. Defined once in
-// 01_construct/02_construct_vars.do, applied here.
+// 01_construct/01_construct_panel.do, applied here.
 global sample_if "if analysis_sample == 1"
 
 /*------------------------------------------------------------------------------

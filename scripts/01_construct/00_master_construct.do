@@ -4,10 +4,13 @@ MASTER: CONSTRUCT PIPELINE
 
 Purpose:     Stack every round into a panel, then build the analysis variables
              once, over all rounds together.
+             Once appended the dataset, it builds the variables the pre-analysis 
+             plan is written in terms of: transformations, indices, and derived 
+             categories.
 
 Inputs:      ${data_clean}/<round>/clean_<round>.dta   (every round)
-Outputs:     ${data_final}/panel.dta           (rounds appended, raw)
-             ${data_final}/analysis_data.dta   (variables constructed)
+Outputs:     ${data_final}/panel.dta                   (rounds appended, constructed)
+             ${data_final}/analysis_data.dta           (the same, as the analysis input)
 
 Usage:
   do "scripts/01_construct/00_master_construct.do"
@@ -17,23 +20,24 @@ This pipeline is standalone: given clean round data on disk, it runs without
 the cleaning pipeline being run in the same session.
 
 HOW THIS MASTER DIFFERS FROM THE CLEANING MASTER:
-  Cleaning modules each load their own data. Construct files do NOT: this
-  master loads the panel once, each construct file adds variables to what is
-  already in memory, and the master saves at the end. That is why construct
-  files must never `use' or `clear'.
+  Cleaning modules each load their own data. Construct files do NOT: the first
+  construct file (01_construct_panel.do) builds the panel and leaves it in
+  memory, any later construct file adds variables to what is already there,
+  and the master saves at the end. That is why construct files after the first
+  must never `use' or `clear'.
 
 WHY CONSTRUCTION IS NOT DONE PER ROUND:
   Building an index or an outcome separately for each round risks the two
   rounds ending up with different definitions, which would contaminate every
-  comparison between them. Appending first and constructing once removes that
-  possibility structurally.
+  comparison between them. Appending first and constructing once, both inside
+  01_construct_panel.do, removes that possibility structurally.
 
 ==============================================================================*/
 
 version 17
 
-// Optional argument: "noappend" skips step 1, which stacks the rounds into
-// data/final/panel.dta.
+// Optional argument: "noappend" skips step 1, which stacks the rounds and
+// builds the analysis variables into data/final/panel.dta.
 //
 // The scons build passes it, because scons builds panel.dta as a target of
 // its own. Without this, running the master would re-create panel.dta, Stata
@@ -55,14 +59,14 @@ log using "${logs}/construct.log", replace text name(construct)
                             CONTROL SWITCHES
 ==============================================================================*/
 
-local do_append    = 1
-local do_construct = 1
+local do_build_panel = 1
 
 // An argument of "noappend" overrides the switch above: the panel is taken as
-// it is on disk. Anything else is a typo worth stopping for.
+// it is on disk, already constructed. Anything else is a typo worth stopping
+// for.
 if "`step_arg'" != "" {
     if "`step_arg'" == "noappend" {
-        local do_append = 0
+        local do_build_panel = 0
     }
     else {
         di as error "Unknown argument: `step_arg'"
@@ -71,37 +75,28 @@ if "`step_arg'" != "" {
     }
 }
 
-// Construct files, in the order they run. Order matters: a later file may use
-// variables an earlier one created. Add new files here.
-// Names are given without the .do extension; the loop below appends it.
-//
-local construct_files "02_construct_vars"
+// The construct file that does the work. Appending and construction live in
+// one file, so that a variable cannot be defined differently in different
+// rounds. Add any further construct file here, after it.
+local construct_files "01_construct_panel"
 
 di _n(2) "{hline 70}"
 di "CONSTRUCT PIPELINE"
 di "{hline 70}"
 di "Rounds          : ${rounds}"
-di "Append rounds   : " cond(`do_append',    "YES", "NO")
-di "Construct vars  : " cond(`do_construct', "YES", "NO")
+di "Build panel     : " cond(`do_build_panel', "YES", "NO (reusing panel.dta)")
 di "Construct files : `construct_files'"
 di "{hline 70}"
 
 /*==============================================================================
-                    STEP 1: BUILD THE PANEL
+                    STEP 1: BUILD AND CONSTRUCT THE PANEL
 ==============================================================================*/
 
-if `do_append' {
-    do "${construct}/01_append_rounds.do"
-}
+// 01_construct_panel.do appends the rounds AND builds the analysis variables,
+// saving ${data_final}/panel.dta and leaving the data in memory. Any further
+// construct file listed above then adds to what is in memory.
 
-/*==============================================================================
-                    STEP 2: CONSTRUCT VARIABLES ON THE PANEL
-==============================================================================*/
-
-if `do_construct' {
-
-    // Load the panel ONCE. Every construct file then adds to what is in memory.
-    use "${data_final}/panel.dta", clear
+if `do_build_panel' {
 
     foreach f of local construct_files {
 
@@ -122,27 +117,33 @@ if `do_construct' {
         // discovering an empty dataset at the end.
         if _N == 0 {
             di as error "`f'.do left no data in memory."
-            di as error "Construct files must not use `clear'. See the header of"
-            di as error "01_construct/02_construct_vars.do for the rules."
+            di as error "After the first file, construct files must not use"
+            di as error "`clear'. See the header of"
+            di as error "01_construct/01_construct_panel.do for the rules."
             exit 2000
         }
     }
-
-    /*--------------------------------------------------------------------------
-                            SAVE THE ANALYSIS DATASET
-    --------------------------------------------------------------------------*/
-
-    isid ${id} round_num
-    sort ${id} round_num
-
-    verify_keys ${id} round_num, signame("analysis_data")
-
-    compress
-    label data "Analysis panel, constructed `c(current_date)'"
-    save "${data_final}/analysis_data.dta", replace
-
-    di as result "Saved: ${data_final}/analysis_data.dta"
 }
+else {
+    // Panel taken as it is on disk. Because construction now happens inside
+    // 01_construct_panel.do, panel.dta already holds the analysis variables.
+    use "${data_final}/panel.dta", clear
+}
+
+/*==============================================================================
+                    STEP 2: SAVE THE ANALYSIS DATASET
+==============================================================================*/
+
+isid ${id} round_num
+sort ${id} round_num
+
+verify_keys ${id} round_num, signame("analysis_data")
+
+compress
+label data "Analysis panel, constructed `c(current_date)'"
+save "${data_final}/analysis_data.dta", replace
+
+di as result "Saved: ${data_final}/analysis_data.dta"
 
 /*==============================================================================
                             DONE
