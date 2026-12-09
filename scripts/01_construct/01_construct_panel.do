@@ -1,21 +1,30 @@
 /*==============================================================================
-CONSTRUCT ANALYSIS VARIABLES
+APPEND ROUNDS INTO A PANEL
 ================================================================================
 
-Purpose:     Build the variables the pre-analysis plan is written in terms of:
-             transformations, indices, and derived categories.
+Purpose:     Stack every round's clean dataset into one panel, then build the
+             analysis variables once, over all rounds at once. Appending and
+             construction live in the same file so the two cannot drift apart.
 
-Inputs:      the panel, ALREADY IN MEMORY (loaded by 00_master_construct.do)
-Outputs:     none directly; adds variables to the data in memory
+Inputs:      ${data_clean}/<round>/clean_<round>.dta   (every round)
+Outputs:     ${data_final}/panel.dta   (appended and constructed)
+             The data is also left in memory for 00_master_construct.do, which
+             saves it as analysis_data.dta.
 
-IMPORTANT, and different from a cleaning module:
-  Construct files work on the dataset already in memory. Do NOT `use' and do
-  NOT `clear' in this file. The master loads the panel once, runs each
-  construct file in turn, and saves at the end. A stray `clear' here silently
-  empties the chain and you end up with an empty analysis dataset.
+Why this matters:
+  Variables are constructed AFTER this append, never before. If an index or an
+  outcome were built separately for each round, the two rounds could end up
+  with subtly different definitions, and the difference between rounds would
+  then mix real change with definition drift. Building them once, over the
+  stacked data, makes that impossible rather than merely discouraged.
 
-Notes:       - This runs ONCE, over every round at the same time, so a variable
-               cannot be defined differently in different rounds.
+Notes:       - Run by 00_master_construct.do.
+             - Appending is where cross-round inconsistencies surface: a
+               variable stored as string in one round and numeric in another
+               stops here. That is the right place to find out.
+             - Construction of the analysis variables is done over every round 
+               at the same time, so a variable cannot be defined differently 
+               in different rounds.
              - Definitions here follow the pre-analysis plan. When the PAP is
                revised, this is the file that changes.
              - Failures here must be loud. Do not wrap construction in a bare
@@ -31,19 +40,49 @@ version 17
 if "${ipa_init}" == "" di as error "Session not set up. Run this file with run.do"
 assert "${ipa_init}" != ""
 
-// This file expects data in memory, so check that before doing anything
-if _N == 0 {
-    di as error "No data in memory."
-    di as error "02_construct_vars.do is run by 00_master_construct.do, which"
-    di as error "loads the panel first. Run that instead of this file alone."
-    exit 2000
-}
-confirm variable ${id}
+local round_list "${rounds}"
+local first : word 1 of `round_list'
+local rest  : list round_list - first
 
 di _n(2) "{hline 70}"
-di "CONSTRUCTING ANALYSIS VARIABLES"
-di "Observations in memory: `=_N'"
+di "BUILDING PANEL FROM ROUNDS: `round_list'"
 di "{hline 70}"
+
+/*==============================================================================
+                            CHECK INPUTS EXIST
+==============================================================================*/
+
+// Fail with a useful message rather than a bare file-not-found halfway through
+foreach r of local round_list {
+    capture confirm file "${data_clean}/`r'/clean_`r'.dta"
+    if _rc != 0 {
+        di as error "Missing clean data for round `r'."
+        di as error "Expected: ${data_clean}/`r'/clean_`r'.dta"
+        di as text  "Run the cleaning pipeline first:"
+        di as text  `"    do "scripts/00_cleaning/00_master_cleaning.do" `r'"'
+        exit 601
+    }
+}
+
+/*==============================================================================
+                            APPEND
+==============================================================================*/
+
+use "${data_clean}/`first'/clean_`first'.dta", clear
+generate str32 round = "`first'"
+di as text "Base round: `first' (`=_N' observations)"
+
+foreach r of local rest {
+    append using "${data_clean}/`r'/clean_`r'.dta"
+    replace round = "`r'" if round == ""
+    di as text "Appended round: `r' (total now `=_N' observations)"
+}
+
+label variable round "Survey round"
+
+// A numeric round is what xt- commands and fixed effects need
+encode round, generate(round_num)
+label variable round_num "Survey round (numeric)"
 
 /*==============================================================================
                             TRANSFORMATIONS
@@ -134,3 +173,32 @@ if `kept' < `total' / 2 {
 }
 
 di _n as result "Constructed `=c(k)' variables in total."
+
+/*==============================================================================
+                            CHECK AND SAVE
+==============================================================================*/
+
+// One observation per unit per round. This is the panel's defining property,
+// and it is also what catches an ID that was reused across rounds by mistake.
+isid ${id} round_num
+
+// Report panel structure: an unbalanced panel is normal (attrition), but you
+// should always know how unbalanced it is.
+di _n "PANEL STRUCTURE:"
+tabulate round, missing
+
+quietly levelsof round_num, local(nrounds)
+local n_rounds : word count `nrounds'
+if `n_rounds' > 1 {
+    quietly by ${id}, sort: generate byte _nrounds = _N
+    quietly count if _nrounds == `n_rounds'
+    di as text "Units observed in all `n_rounds' rounds: " r(N)
+    drop _nrounds
+}
+
+sort ${id} round_num
+compress
+label data "Panel: all rounds appended, analysis variables constructed"
+save "${data_final}/panel.dta", replace
+
+di as result "Saved: ${data_final}/panel.dta"
