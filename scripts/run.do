@@ -51,12 +51,29 @@ if "`script_to_run'" != "" {
     global ipa_quiet "1"
 }
 
-// Set up the session: setup.do (environment, computer), then globals.do (paths,
-// project settings, shared functions). Each does nothing if already done.
-// Stata must be running in the project root; profile.do and the just commands
-// take care of that.
-if "${ipa_setup}" == "" do "scripts/setup.do"
-if "${ipa_init}"  == "" do "scripts/globals.do"
+// Set up the session (paths, settings, shared functions). Does nothing if it is
+// already set up.
+//
+// setroot walks up from the working directory until it finds the .here marker;
+// the cd that follows moves Stata there, so this file runs from any folder
+// inside the project and no one has to cd by hand. search(.here) on purpose:
+// setroot's default list also matches README.md and LICENSE, and subfolders
+// here contain those, so the walk would stop short of the real root.
+//
+// setroot is user-written: ssc install setroot
+if "${ipa_setup}" == "" {
+    capture which setroot
+    if _rc == 0 {
+        setroot, verbose search(.here)
+        qui cd "${root}"
+    }
+    else {
+        di as error "setroot not installed (ssc install setroot)."
+        di as text  "Continuing: Stata must already be in the project root."
+    }
+    do "scripts/setup.do"
+}
+if "${ipa_init}" == "" do "scripts/globals.do"
 
 // "setup" as the argument: stop here and leave the session ready to use.
 if "`script_to_run'" == "setup" exit

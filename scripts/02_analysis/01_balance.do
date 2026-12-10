@@ -60,7 +60,7 @@ if _rc == 0 {
         total ///
         ftest ///
         format(%9.2f) ///
-        addnote("Balance at `first_round'. Treatment in the template's sample data is a placeholder.")
+        addnote("Balance at `first_round'. Fictitious demonstration data: treatment was randomised within gender x age-band strata.")
 
     di as result "Table exported: ${tables}/${tab_balance}.tex"
 }

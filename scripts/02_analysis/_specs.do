@@ -41,8 +41,8 @@ global sample_if "if analysis_sample == 1"
     SPECIFICATION
 ------------------------------------------------------------------------------*/
 
-// Controls included in the main specification
-global controls "age age_squared female education"
+// Controls included in the main specification.
+global controls "age age_squared female"
 
 // Variable to cluster standard errors on. Set to the level at which treatment
 // was assigned. With an individually randomised design and one observation per
@@ -86,8 +86,17 @@ global spec_main "fe_controls"
 // Group outcomes into the families the PAP pre-specifies. Grouping matters for
 // two reasons: tables are organised by family, and any multiple-hypothesis
 // correction is applied WITHIN a family, not across all outcomes at once.
-global income    "log_income income_z"
-global education "education educ_level"
+//
+// For each family listed in ${families}, define TWO globals:
+//   fam_<name>      the outcome variables in that family
+//   famname_<name>  the heading tables and logs should print
+// The fam_ prefix is not decoration: every analysis file loops over
+// ${fam_`fam'}, so a family defined without it is silently empty.
+global fam_income    "log_income income_z"
+global fam_education "education educ_level"
+
+global famname_income    "Income"
+global famname_education "Education"
 
 // Every family, for loops that run over all of them
 global families "income education"

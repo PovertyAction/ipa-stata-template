@@ -11,6 +11,9 @@ Outputs:     ${data_temp}/<round>/survey.dta          (imported raw)
              ${data_clean}/<round>/clean_<round>.dta  (the round, merged)
 
 Usage:
+  Set up the session first, once per Stata session:
+                do "scripts/run.do" setup
+
   All rounds:   do "scripts/00_cleaning/00_master_cleaning.do"
   One round:    do "scripts/00_cleaning/00_master_cleaning.do" baseline
   Via just:     just stata-clean-data   /   just stata-clean-data baseline
@@ -45,11 +48,12 @@ pipelines, and nothing here depends on them having run.
 
 version 17
 
-// Set up the session (paths, settings, shared functions). Does nothing if it is
-// already set up. Stata must be running in the project root; profile.do and the
-// just commands take care of that.
-if "${ipa_setup}" == "" do "scripts/setup.do"
-if "${ipa_init}"  == "" do "scripts/globals.do"
+// run.do sets up the session: it finds the project root, moves Stata there,
+// defines every path global and loads the shared functions. It is the one file
+// that knows how to do that, so run it first and then come back here. Stop
+// with a clear message if that has not happened.
+if "${ipa_init}" == "" di as error "Session not set up. Run first: do scripts/run.do setup"
+assert "${ipa_init}" != ""
 
 // Optional argument: a single round to run. Default is every round.
 args round_arg

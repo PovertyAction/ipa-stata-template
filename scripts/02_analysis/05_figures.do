@@ -65,7 +65,7 @@ twoway ///
     title("Distribution of `y' by treatment arm") ///
     xtitle("`y'") ytitle("Density") ///
     legend(order(1 "Control" 2 "Treatment")) ///
-    note("Analysis sample. Treatment is a placeholder in the template's sample data.")
+    note("Analysis sample. Fictitious demonstration data with a simulated treatment effect.")
 
 graph export "${figures}/fig01_outcome_distribution.pdf", replace
 di as result "Figure exported: ${figures}/fig01_outcome_distribution.pdf"

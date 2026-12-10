@@ -13,6 +13,9 @@ Outputs:     the results warehouse in ${results}
               reads the two characters as the start of a nested comment)
 
 Usage:
+  Set up the session first, once per Stata session:
+      do "scripts/run.do" setup
+
   do "scripts/02_analysis/00_master_analysis.do"
   just stata-analysis
 
@@ -38,11 +41,12 @@ ESTIMATION AND PRESENTATION ARE SEPARATE:
 
 version 17
 
-// Set up the session (paths, settings, shared functions). Does nothing if it is
-// already set up. Stata must be running in the project root; profile.do and the
-// just commands take care of that.
-if "${ipa_setup}" == "" do "scripts/setup.do"
-if "${ipa_init}"  == "" do "scripts/globals.do"
+// run.do sets up the session: it finds the project root, moves Stata there,
+// defines every path global and loads the shared functions. It is the one file
+// that knows how to do that, so run it first and then come back here. Stop
+// with a clear message if that has not happened.
+if "${ipa_init}" == "" di as error "Session not set up. Run first: do scripts/run.do setup"
+assert "${ipa_init}" != ""
 
 capture log close analysis
 log using "${logs}/analysis.log", replace text name(analysis)
