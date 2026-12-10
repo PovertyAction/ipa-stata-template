@@ -133,6 +133,7 @@ just clean         # Remove virtual environment
 - **ruff**: Python linting and formatting
 - **pre-commit**: Git hook framework for code quality
 - **codespell**: Spell checking
+- **zizmor**: Static security analysis for GitHub Actions workflows
 - **panache**: Markdown and Quarto formatting and linting (configured in `panache.toml`)
 - **uv**: Python package and environment management
 - **just**: Command runner for development tasks
