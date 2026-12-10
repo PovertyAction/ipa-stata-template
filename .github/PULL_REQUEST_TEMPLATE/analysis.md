@@ -30,9 +30,10 @@ Author ran:
 <!-- commands, data used (sample | synthetic | project), and whether logs were checked for Stata error codes (command in .github/CONTRIBUTING.md) -->
 <!-- lang: stata -->
 
-1. <!-- e.g., Run `just stata-script 04_main_analysis` --> <!-- lang: stata -->
+1. <!-- e.g., Run `just stata-script 04_main_analysis` -->
    Expected:
    <!-- e.g., the log ends with no errors and outputs/tables/main_results.tex is regenerated -->
+   <!-- lang: stata -->
 2. <!-- next step -->
    Expected:
 

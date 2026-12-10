@@ -165,9 +165,11 @@ can read a posted report to guide the author through the fixes.
 The four PR templates and the follow-up template are designed to be copied to
 `ipa-R-template` and `ipa-python-template`. The default template
 (`pull_request_template.md`) has no language-specific lines and is copied unchanged. In
-the other templates, lines that are specific to Stata end with `<!-- lang: stata -->`;
-replace only those lines, the Stata entries in the lane table above, and the Stata paths
-in [PR_GUIDELINES.md](PR_GUIDELINES.md).
+the other templates, each Stata-specific item ends with `<!-- lang: stata -->`. An item
+is a list item, or a field such as "Author ran:" with its guidance comment. Long items
+wrap over several lines, so the marker can sit on a line of its own. Replace each marked
+item whole, the Stata entries in the lane table above, and the Stata paths in
+[PR_GUIDELINES.md](PR_GUIDELINES.md).
 
   | Item            | Stata (this repository)                    | R                                                    | Python                                                   |
   | :-------------- | :----------------------------------------- | :--------------------------------------------------- | :------------------------------------------------------- |

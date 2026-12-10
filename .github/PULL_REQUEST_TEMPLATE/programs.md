@@ -30,9 +30,10 @@ Author ran:
 <!-- commands, data used (sample | synthetic | project), and whether logs were checked for Stata error codes (command in .github/CONTRIBUTING.md) -->
 <!-- lang: stata -->
 
-1. <!-- e.g., Load data/raw/sample_data.csv and run the example call from the program header --> <!-- lang: stata -->
+1. <!-- e.g., Load data/raw/sample_data.csv and run the example call from the program header -->
    Expected:
    <!-- e.g., the program finishes without errors and its result matches the one described in the header -->
+   <!-- lang: stata -->
 2. <!-- e.g., Run the same call with a variable that does not exist -->
    Expected:
    <!-- e.g., the program stops with a clear error message naming the variable -->
