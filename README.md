@@ -390,13 +390,13 @@ The template automatically uses IPA branding when `ipaplots` is available.
 ## Contributing and Pull Requests
 
 The repository has four pull request templates: code fix / maintenance (the default),
-data cleaning, analysis, and programs. [.github/CONTRIBUTING.md](.github/CONTRIBUTING.md)
-explains how to choose one, what to run before requesting review, what human and AI
-reviewers check, and how reviewers report test results.
-[.github/PR_GUIDELINES.md](.github/PR_GUIDELINES.md) explains how to write the PR
-description, for people and AI agents.
+data cleaning, analysis, and programs.
+[.github/CONTRIBUTING.md](.github/CONTRIBUTING.md) explains how to choose one, what to
+run before requesting review, what human and AI reviewers check, and how reviewers
+report test results. [.github/PR_GUIDELINES.md](.github/PR_GUIDELINES.md) explains how
+to write the PR description, for people and AI agents.
 
----
+----------------------------------------------------------------------------------------
 
 ## Troubleshooting
 

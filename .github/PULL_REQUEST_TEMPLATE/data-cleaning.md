@@ -26,10 +26,13 @@ The follow-up report (.github/PR_FOLLOWUP_TEMPLATE.md) refers to these step numb
 Mark steps that need project data with "(needs project data)".
 -->
 
-Author ran: <!-- commands, data used (sample | synthetic | project), and whether logs were checked for Stata error codes (command in .github/CONTRIBUTING.md) --> <!-- lang: stata -->
+Author ran:
+<!-- commands, data used (sample | synthetic | project), and whether logs were checked for Stata error codes (command in .github/CONTRIBUTING.md) -->
+<!-- lang: stata -->
 
 1. <!-- e.g., Run `just stata-script 01_data_cleaning` --> <!-- lang: stata -->
-   Expected: <!-- e.g., the log ends with no errors and reports the same number of households as the raw file -->
+   Expected:
+   <!-- e.g., the log ends with no errors and reports the same number of households as the raw file -->
 2. <!-- next step -->
    Expected:
 
@@ -57,7 +60,8 @@ or personal identifiers.
 - Key variables: <!-- e.g., hhid round -->
 - Observations: <!-- N in -> N out, and the reason for any change -->
 - Variables added, renamed, or dropped: <!-- none | list; old -> new for renames -->
-- Cleaning decisions to review: <!-- e.g., top-coded income at p99; recoded "other" responses -->
+- Cleaning decisions to review:
+  <!-- e.g., top-coded income at p99; recoded "other" responses -->
 
 ## Implementation Notes
 
@@ -71,19 +75,27 @@ Add any choice that is not obvious from the code. Technical terms are fine here.
 ## Checks
 
 - [ ] `verify_keys` passes on each output dataset <!-- lang: stata -->
-- [ ] `datasignature` reset, and downstream `datasignature confirm` calls still pass <!-- lang: stata -->
-- [ ] Every random step (sampling, assignment, `runiform()`) has a `set seed` before it, and sorts with ties use a unique key or `sort, stable` <!-- lang: stata -->
-- [ ] Extended missing values (`.d .r .n .o .s`) applied where relevant <!-- lang: stata -->
+- [ ] `datasignature` reset, and downstream `datasignature confirm` calls still pass
+  <!-- lang: stata -->
+- [ ] Every random step (sampling, assignment, `runiform()`) has a `set seed` before it,
+  and sorts with ties use a unique key or `sort, stable` <!-- lang: stata -->
+- [ ] Extended missing values (`.d .r .n .o .s`) applied where relevant
+  <!-- lang: stata -->
 - [ ] New variables have variable labels, and value labels where relevant
 - [ ] Full pipeline runs end to end (`just stata-run`) <!-- lang: stata -->
-- [ ] Stata linter run on changed do-files (`just lint-stata-file <file>`); CI does not run it <!-- lang: stata -->
+- [ ] Stata linter run on changed do-files (`just lint-stata-file <file>`); CI does not
+  run it <!-- lang: stata -->
 - [ ] Pre-commit hooks pass (`pre-commit run --all-files`)
 
 ## For Reviewers
 
-**Human reviewer:** check that each cleaning decision is justified and documented, that changes in N are explained, and that the unit of observation and keys match what later scripts expect.
+**Human reviewer:** check that each cleaning decision is justified and documented, that
+changes in N are explained, and that the unit of observation and keys match what later
+scripts expect.
 
-**AI reviewer:** run the review lanes in `.github/CONTRIBUTING.md` (section "AI review lanes"). <!-- AI: for this PR type run lanes 1 to 6 (in parallel subagents if the tool supports them); lane 3 (data integrity) is the priority. Report each finding as path:line with a severity tag from the legend. -->
+**AI reviewer:** run the review lanes in `.github/CONTRIBUTING.md` (section "AI review
+lanes").
+<!-- AI: for this PR type run lanes 1 to 6 (in parallel subagents if the tool supports them); lane 3 (data integrity) is the priority. Report each finding as path:line with a severity tag from the legend. -->
 
 ## Notes
 

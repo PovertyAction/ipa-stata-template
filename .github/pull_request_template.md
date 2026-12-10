@@ -30,10 +30,12 @@ The follow-up report (.github/PR_FOLLOWUP_TEMPLATE.md) refers to these step numb
 Mark steps that need project data with "(needs project data)".
 -->
 
-Author ran: <!-- commands, data used (sample | synthetic | project), and whether logs or output were checked for errors -->
+Author ran:
+<!-- commands, data used (sample | synthetic | project), and whether logs or output were checked for errors -->
 
 1. <!-- e.g., Run the script you changed, then the full pipeline -->
-   Expected: <!-- e.g., the run ends with no errors and the changed table has the new column -->
+   Expected:
+   <!-- e.g., the run ends with no errors and the changed table has the new column -->
 2. <!-- next step -->
    Expected:
 
@@ -53,7 +55,8 @@ or personal identifiers.
 
 ## Behavior Change
 
-- What was broken or is changing: <!-- symptom, e.g., the script stops with an error at the merge step -->
+- What was broken or is changing:
+  <!-- symptom, e.g., the script stops with an error at the merge step -->
 - Downstream scripts or outputs affected: <!-- none | list paths -->
 - Renamed variables, datasets, or output paths: <!-- none | old -> new -->
 
@@ -76,9 +79,12 @@ Add any choice that is not obvious from the code. Technical terms are fine here.
 
 ## For Reviewers
 
-**Human reviewer:** confirm the change fixes the cause rather than masking the symptom, that nothing downstream breaks silently, and that the PR is limited to what it says.
+**Human reviewer:** confirm the change fixes the cause rather than masking the symptom,
+that nothing downstream breaks silently, and that the PR is limited to what it says.
 
-**AI reviewer:** run the review lanes in `.github/CONTRIBUTING.md` (section "AI review lanes"). <!-- AI: for this PR type run lanes 1, 2, 5, 6, and 7 (in parallel subagents if the tool supports them); add lanes 3 and 4 if the diff touches data or outputs. Report each finding as path:line with a severity tag from the legend. -->
+**AI reviewer:** run the review lanes in `.github/CONTRIBUTING.md` (section "AI review
+lanes").
+<!-- AI: for this PR type run lanes 1, 2, 5, 6, and 7 (in parallel subagents if the tool supports them); add lanes 3 and 4 if the diff touches data or outputs. Report each finding as path:line with a severity tag from the legend. -->
 
 ## Notes
 
