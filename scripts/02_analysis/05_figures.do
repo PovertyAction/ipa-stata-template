@@ -4,13 +4,19 @@ FIGURES
 
 Purpose:     Produce the figures that accompany the main results.
 
-Inputs:      ${data_final}/analysis_data.dta
+Inputs:      ${data_final}/analysis_data.dta        (figure 1)
+             ${results}/${warehouse}.dta           (figure 2)
 Outputs:     ${figures}/fig01_outcome_distribution.pdf
              ${figures}/fig02_treatment_effects.pdf
 
 Notes:       Uses the ipaplots scheme for IPA branding when it is installed,
              falling back to a built-in scheme otherwise, so the pipeline runs
              on a machine without it.
+
+             Figure 1 shows the raw distribution, so it reads the analysis
+             data. Figure 2 shows estimates, so it reads the results warehouse
+             rather than re-running the regressions: the points it plots are
+             the same rows the main tables report.
 
 ==============================================================================*/
 
@@ -70,37 +76,59 @@ di as result "Figure exported: ${figures}/fig01_outcome_distribution.pdf"
 
 // A coefficient plot of the treatment effect on every pre-specified outcome,
 // which is usually a clearer summary of a family than the table is.
-estimates clear
-local plotlist ""
+//
+// Every point and interval is read from the results warehouse, so this figure
+// and the main tables cannot disagree, and no regression runs twice. It is
+// drawn with twoway rather than coefplot for the same reason the tables are
+// written directly: coefplot needs stored estimates, and there are none here.
 
-foreach fam of global families {
-    foreach v of global fam_`fam' {
-        capture confirm variable `v'
-        if _rc == 0 {
-            eststo e_`v': quietly regress `v' ${treatment} ${controls} ${fe}, ///
-                vce(cluster ${cluster})
-            local plotlist "`plotlist' e_`v'"
-        }
-    }
-}
-
-capture which coefplot
-if _rc == 0 {
-    coefplot `plotlist', ///
-        keep(${treatment}) ///
-        vertical ///
-        yline(0) ///
-        xlabel(, angle(45)) ///
-        title("Treatment effect by outcome") ///
-        ytitle("Estimated effect") ///
-        note("95% confidence intervals. SEs clustered on ${cluster}.")
-
-    graph export "${figures}/fig02_treatment_effects.pdf", replace
-    di as result "Figure exported: ${figures}/fig02_treatment_effects.pdf"
+capture confirm file "${results}/${warehouse}.dta"
+if _rc != 0 {
+    di as error "Missing ${results}/${warehouse}.dta; skipping figure 2."
+    di as text  `"Build it first: do "scripts/02_analysis/03_results_warehouse.do""'
 }
 else {
-    di as error "coefplot not installed; skipping figure 2."
-    di as text  "Install it with: just stata-install-packages"
-}
 
-estimates clear
+    use "${results}/${warehouse}.dta", clear
+    keep if spec_id == "${spec_main}"
+
+    if _N == 0 {
+        di as error "No ${spec_main} rows in the warehouse; skipping figure 2."
+    }
+    else {
+
+        // Two steps, not ${speclabel_${spec_main}}: Stata does not reliably
+        // expand a global whose name is itself built from a global.
+        local sm "${spec_main}"
+        local mainlab "${speclabel_`sm'}"
+
+        sort outcome_family outcome
+        quietly generate int outcome_num = _n
+
+        // Axis labels: the outcome labels, trimmed so a long one does not
+        // crowd the plot.
+        local labcmd ""
+        forvalues i = 1/`=_N' {
+            local lab = substr(outcome_label[`i'], 1, 28)
+            local labcmd `"`labcmd' `i' "`lab'""'
+        }
+        capture label drop outcomelbl
+        label define outcomelbl `labcmd'
+        label values outcome_num outcomelbl
+
+        twoway ///
+            (rcap ci_ub ci_lb outcome_num) ///
+            (scatter estimate outcome_num) ///
+            , ///
+            yline(0, lpattern(dash)) ///
+            xlabel(1/`=_N', valuelabel angle(45)) ///
+            xtitle("") ytitle("Estimated effect") ///
+            title("Treatment effect by outcome") ///
+            legend(off) ///
+            note("95% confidence intervals. SEs clustered on ${cluster}." ///
+                 "Specification: `mainlab'. Source: ${warehouse}.dta.")
+
+        graph export "${figures}/fig02_treatment_effects.pdf", replace
+        di as result "Figure exported: ${figures}/fig02_treatment_effects.pdf"
+    }
+}

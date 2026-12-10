@@ -11,7 +11,7 @@ Notes:   Safe to run twice. Stops with an error if setup.do has not run.
 ==============================================================================*/
 
 // update when this file changes so open sessions rebuild.
-local GLOBALS_VERSION "2026-12-04a"
+local GLOBALS_VERSION "2026-12-09a"
 
 /*==============================================================================
 ALREADY DONE?
@@ -60,6 +60,10 @@ global outputs "${project_path}/outputs"
 global logs    "${project_path}/logs"
 global tables  "${outputs}/tables"
 global figures "${outputs}/figures"
+
+// The results warehouse lives here: one tidy dataset of estimates, from which
+// tables and figures are derived. See 02_analysis/03_results_warehouse.do.
+global results "${outputs}/results"
 
 /*==============================================================================
 SURVEY ROUNDS
@@ -173,6 +177,7 @@ do "${scripts}/functions.do"
 
 // Silent and idempotent, so it is cheap to run in every session.
 foreach d in "${logs}" "${logs}/signatures" "${tables}" "${figures}" ///
+             "${results}" ///
              "${data_raw}" "${data_clean}" "${data_final}" "${data_temp}" {
     make_dir "`d'"
 }

@@ -54,21 +54,43 @@ global cluster "${id}"
 global fe "i.round_num"
 
 /*------------------------------------------------------------------------------
+    THE SPECIFICATIONS ESTIMATED FOR EVERY OUTCOME
+------------------------------------------------------------------------------*/
+
+// Every outcome is estimated once per spec listed here, and each estimate
+// becomes one row of the results warehouse. Listing them here rather than
+// inside the estimating file means a new specification is added in one place
+// and appears automatically in the warehouse, the tables and the figures.
+//
+// For each ID below, define TWO globals:
+//   specvars_<id>  the right-hand side, treatment first
+//   speclabel_<id> the column heading tables should use
+//
+// Keep the IDs short: the warehouse stores spec_id as str16.
+global specs "fe_only fe_controls"
+
+global specvars_fe_only     "${treatment} ${fe}"
+global specvars_fe_controls "${treatment} ${controls} ${fe}"
+
+global speclabel_fe_only     "Round FE"
+global speclabel_fe_controls "Round FE + controls"
+
+// The headline specification: the one a figure or a sentence in a report
+// quotes when it quotes a single number. Must be one of ${specs}.
+global spec_main "fe_controls"
+
+/*------------------------------------------------------------------------------
     OUTCOME FAMILIES (from the pre-analysis plan)
 ------------------------------------------------------------------------------*/
 
 // Group outcomes into the families the PAP pre-specifies. Grouping matters for
 // two reasons: tables are organised by family, and any multiple-hypothesis
 // correction is applied WITHIN a family, not across all outcomes at once.
-global fam_income    "log_income income_z"
-global fam_education "education educ_level"
+global income    "log_income income_z"
+global education "education educ_level"
 
 // Every family, for loops that run over all of them
 global families "income education"
-
-// Readable names for table titles, one per family above
-global famname_income    "Income"
-global famname_education "Education"
 
 /*------------------------------------------------------------------------------
     BASELINE CHARACTERISTICS (for the balance table)
@@ -86,6 +108,10 @@ global tab_balance      "tab01_balance"
 global tab_descriptives "tab02_descriptives"
 global tab_main         "tab03_main"
 global tab_robustness   "tab04_robustness"
+
+// The results warehouse, written to ${results} by 03_results_warehouse.do and
+// read by every file that reports a number from it.
+global warehouse "results_warehouse"
 
 /*------------------------------------------------------------------------------
     TABLE FORMATTING

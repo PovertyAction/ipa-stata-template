@@ -27,7 +27,8 @@ Structure:
 
     scripts/00_cleaning/00_master_cleaning.do     raw  -> clean, per round
     scripts/01_construct/00_master_construct.do   clean -> panel -> analysis data
-    scripts/02_analysis/00_master_analysis.do     analysis data -> tables, figures
+    scripts/02_analysis/00_master_analysis.do     analysis data -> results warehouse
+                                                  -> tables, figures
 
   Which rounds exist, and which topics are cleaned, is read from the folders
   and files under scripts/00_cleaning/. Nothing lists them.
@@ -67,7 +68,7 @@ if "`script_to_run'" != "" {
         di as error "No such file: ${scripts}/`script_to_run'.do"
         di as text  _n "Give the path relative to scripts/, without .do. For example:"
         di as text  "    just stata-script 00_cleaning/01_baseline/03_income"
-        di as text  "    just stata-script 02_analysis/04_results"
+        di as text  "    just stata-script 02_analysis/03_results_warehouse"
         exit 601
     }
 

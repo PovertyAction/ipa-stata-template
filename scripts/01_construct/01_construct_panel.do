@@ -199,6 +199,6 @@ if `n_rounds' > 1 {
 sort ${id} round_num
 compress
 label data "Panel: all rounds appended, analysis variables constructed"
-save "${data_final}/panel.dta", replace
+save "${data_final}/analysis_data.dta", replace
 
-di as result "Saved: ${data_final}/panel.dta"
+di as result "Saved: ${data_final}/analysis_data.dta"
