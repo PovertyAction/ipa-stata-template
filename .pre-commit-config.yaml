@@ -6,14 +6,13 @@ repos:
         stages: [pre-commit]
       - id: check-json
         stages: [pre-commit]
-        exclude: ^\.devcontainer/devcontainer\.json$
       - id: check-toml
         stages: [pre-commit]
       - id: check-merge-conflict
         stages: [pre-commit]
 
   - repo: https://github.com/abravalheri/validate-pyproject
-    rev: v0.25
+    rev: v0.27
     hooks:
       - id: validate-pyproject
 
@@ -22,20 +21,34 @@ repos:
     hooks:
       - id: codespell
 
-  - repo: https://github.com/DavidAnson/markdownlint-cli2
-    rev: v0.23.2
+  - repo: https://github.com/jolars/panache-pre-commit
+    rev: v3.20.0
     hooks:
-      - id: markdownlint-cli2
-        exclude: ^\.claude/
+      - id: panache-format
+      - id: panache-lint
+
+  # Python packaging of actionlint, so shellcheck (which actionlint uses for
+  # `run:` scripts) is installed with it on every OS; the Go hook silently
+  # skips shellcheck on Windows.
+  - repo: https://github.com/Mateusz-Grzelinski/actionlint-py
+    rev: v1.7.12.25
+    hooks:
+      - id: actionlint
+        additional_dependencies: [shellcheck-py==0.11.0.1]
+
+  - repo: https://github.com/zizmorcore/zizmor-pre-commit
+    rev: v1.33.1
+    hooks:
+      - id: zizmor
 
   - repo: https://github.com/fastai/nbdev
-    rev: 3.3.11
+    rev: 3.3.38
     hooks:
       - id: nbdev-clean
         additional_dependencies: [ipython]
 
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.16.2
+    rev: v0.17.6
     hooks:
       - id: ruff-check
         args: [--fix, --exit-non-zero-on-fix]

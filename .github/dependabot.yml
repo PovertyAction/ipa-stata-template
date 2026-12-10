@@ -3,23 +3,29 @@
 # package ecosystems to update and where the package manifests are located.
 # Please see the documentation for more information:
 # https://docs.github.com/github/administering-a-repository/configuration-options-for-dependency-updates
-# https://containers.dev/guide/dependabot
 
+# All ecosystems use a 7-day cooldown so a compromised upstream release is
+# likely caught before Dependabot proposes it here (zizmor: dependabot-cooldown).
 version: 2
 updates:
   - package-ecosystem: "uv"
     directory: "/"
     schedule:
       interval: "weekly"
+    # one weekly PR for all uv bumps instead of one PR per package
+    groups:
+      uv-dependencies:
+        patterns:
+          - "*"
     commit-message:
       prefix: "chore(deps)"
+    cooldown:
+      default-days: 7
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
       interval: "weekly"
     commit-message:
       prefix: "chore(actions)"
-  - package-ecosystem: "devcontainers"
-    directory: "/"
-    schedule:
-      interval: weekly
+    cooldown:
+      default-days: 7

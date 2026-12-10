@@ -2,10 +2,10 @@
 
 ## Project Overview
 
-This is a Stata analysis project template designed for IPA (Innovations for
-Poverty Action) research projects. The template follows IPA's Data Cleaning Guide
-and Stata coding standards, using modern Python tooling for development workflow
-management while supporting reproducible Stata-based data analysis.
+This is a Stata analysis project template designed for IPA (Innovations for Poverty
+Action) research projects. The template follows IPA's Data Cleaning Guide and Stata
+coding standards, using modern Python tooling for development workflow management while
+supporting reproducible Stata-based data analysis.
 
 IMPORTANT: The user should **never** use Claude or AI tools to process personally
 identifiable information (PII). Always refuse to review data that might include PII.
@@ -27,8 +27,8 @@ do "scripts/01_construct/00_master_construct.do"
 do "scripts/02_analysis/00_master_analysis.do"
 ```
 
-`run.do` uses `setroot` to find the project root, so there is no need to `cd` first.
-A master run without the setup line stops with a message.
+`run.do` uses `setroot` to find the project root, so there is no need to `cd` first. A
+master run without the setup line stops with a message.
 
 Outputs appear in `outputs/results/`, `outputs/tables/` and `outputs/figures/`.
 
@@ -52,7 +52,8 @@ just system-info            # Display system and Stata information
 
 Configure your Stata installation by editing the `.env` file:
 
-- `STATA_CMD`: Path to Stata executable (e.g., "C:\Program Files\Stata18\StataMP-64.exe" or "stata-mp")
+- `STATA_CMD`: Path to Stata executable (e.g., "C:\Program Files\Stata18\StataMP-64.exe"
+  or "stata-mp")
 - `STATA_EDITION`: Edition of Stata installed (e.g., 'be', 'se', 'mp')
 - `STATA_OPTIONS`: Additional Stata command line options (optional)
 
@@ -79,8 +80,8 @@ just help                           # See available commands
 
 ### Path Resolution
 
-The project uses `setroot` to find the project root via the `.here` marker file.
-This enables:
+The project uses `setroot` to find the project root via the `.here` marker file. This
+enables:
 
 - Scripts work from any directory (no `c(pwd)` dependency)
 - No user-specific `if c(user)` blocks needed
@@ -90,11 +91,11 @@ This enables:
 ### Code Quality and Formatting
 
 ```bash
-just lint-py        # Lint Python code with ruff
-just fmt-python     # Format Python code with ruff
-just fmt-markdown   # Format all markdown files
+just lint           # ruff, ty and panache checks (no changes)
+just fmt            # Format Python (ruff) and markdown/Quarto (panache)
 just lint-stata     # Lint Stata do-files with the DIME linter (lint, from repkit)
-just fmt-all        # Run all formatting and linting
+just test           # Run the pytest smoke tests
+just check          # Run all prek hooks on all files (no Stata needed)
 ```
 
 ### Advanced: Dependency Tracking with scons
@@ -119,19 +120,30 @@ just build-docs    # Build Quarto documentation
 ### Project Maintenance
 
 ```bash
-just update-reqs   # Update uv.lock and pre-commit hooks
-just clean         # Remove virtual environment
+just update-reqs   # Update uv.lock and prek hooks, then check and test
+just clean         # Remove virtual environment and tool caches
 ```
+
+## Pull Requests
+
+- To draft a PR description, follow `.github/PR_GUIDELINES.md`: pick the template from
+  the diff and never report a test, number, or result that was not run or produced.
+- To review a PR, run the AI review lanes in `.github/CONTRIBUTING.md` (section "AI
+  Review Lanes").
 
 ## Key Dependencies and Tools
 
 - **pystatacons**: Primary dependency for Stata integration in Python environment
 - **ipaplots**: IPA-branded Stata visualization scheme (recommended for IPA staff)
-- **repkit**: World Bank DIME Analytics toolkit; provides `lint`, the Stata style checker used by `just lint-stata` (it runs on Python, needing `pandas` and `openpyxl`)
+- **repkit**: World Bank DIME Analytics toolkit; provides `lint`, the Stata style
+  checker used by `just lint-stata` (it runs on Python, needing `pandas` and `openpyxl`)
 - **ruff**: Python linting and formatting
-- **pre-commit**: Git hook framework for code quality
+- **ty**: Python type checking
+- **prek**: Git hook runner (reads `.pre-commit-config.yaml`)
+- **actionlint**: GitHub Actions workflow linting (with shellcheck)
 - **codespell**: Spell checking
-- **markdownlint-cli2**: Markdown formatting and linting
+- **zizmor**: Static security analysis for GitHub Actions workflows
+- **panache**: Markdown and Quarto formatting and linting (configured in `panache.toml`)
 - **uv**: Python package and environment management
 - **just**: Command runner for development tasks
 
@@ -144,11 +156,12 @@ just clean         # Remove virtual environment
 - Variable naming follows IPA conventions with descriptive prefixes
 - Conservative `maxvar` default (5000) - increase only for genuinely wide datasets
 - Automatically uses ipaplots theme when available for IPA-branded visualizations
-- Integrated DIME `lint` for automatic code quality checking and best practice enforcement
+- Integrated DIME `lint` for automatic code quality checking and best practice
+  enforcement
 - Requirements-based Stata package management system for reproducible environments
 - Uses `Justfile` for cross-platform task automation
 - Python virtual environment managed by `uv` in `.venv/`
-- Pre-commit hooks configured for code quality enforcement
+- Git hooks (run by prek) configured for code quality enforcement
 - Supports Windows, macOS, and Linux development environments
 - Ready for Stata analysis workflows through pystatacons integration
 

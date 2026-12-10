@@ -8,17 +8,17 @@ Start with **Tier 1** (minimal) and add features as needed.
 >
 > NEVER USE AI ASSISTANTS WITH PERSONALLY IDENTIFIABLE DATA.
 >
-> YOU ARE REQUIRED TO REMOVE IDENTIFYING INFORMATION **BEFORE** CONNECTING AI
-> ASSISTANTS OR STORING IN ANY UNENCRYPTED LOCATION.
+> YOU ARE REQUIRED TO REMOVE IDENTIFYING INFORMATION **BEFORE** CONNECTING AI ASSISTANTS
+> OR STORING IN ANY UNENCRYPTED LOCATION.
 
 ## Which Tier Should You Use?
 
-| Tier | Time Investment | Best For                            | Key Benefit                          |
-|------|-----------------|-------------------------------------|--------------------------------------|
-| 1    | 15 min          | Getting started, small projects     | Version control + reproducibility    |
-| 2    | +5 min          | Regular use                         | Simple commands (no path typing)     |
-| 3    | +10 min         | Projects with long runtimes (>5min) | Only rebuild what changed            |
-| 4    | +15 min         | Full-time development               | IDE integration + quality checks     |
+  | Tier   | Time Investment   | Best For                              | Key Benefit                            |
+  | ------ | ----------------- | ------------------------------------- | -------------------------------------- |
+  | 1      | 15 min            | Getting started, small projects       | Version control + reproducibility      |
+  | 2      | +5 min            | Regular use                           | Simple commands (no path typing)       |
+  | 3      | +10 min           | Projects with long runtimes (>5min)   | Only rebuild what changed              |
+  | 4      | +15 min           | Full-time development                 | IDE integration + quality checks       |
 
 ## Project File Structure
 
@@ -50,7 +50,7 @@ The three pipelines are independent. Each reads files from disk and writes files
 disk, so you can run the analysis without re-running the cleaning, and clean one survey
 topic without touching the rest.
 
----
+----------------------------------------------------------------------------------------
 
 ## Tier 1: Minimal Setup (Git + Stata + Just)
 
@@ -58,7 +58,9 @@ topic without touching the rest.
 
 ### Installation Checklist (Do these in order)
 
-1. Install Stata 17+: [IPA Box link](https://ipastorage.app.box.com/folder/325607567529?s=ex2qvb00y6lukwo1x3rht0jkuxnbscj8)
+1. Install Stata 17+: [IPA Box
+   link](https://ipastorage.app.box.com/folder/325607567529?s=ex2qvb00y6lukwo1x3rht0jkuxnbscj8)
+
 2. Install Git
 
    **Windows:**
@@ -73,8 +75,8 @@ topic without touching the rest.
    brew install git
    ```
 
-   **Linux or manual install:**
-   [Download from git-scm.com](https://git-scm.com/downloads)
+   **Linux or manual install:** [Download from
+   git-scm.com](https://git-scm.com/downloads)
 
 3. Install Just
 
@@ -90,10 +92,11 @@ topic without touching the rest.
    brew install just
    ```
 
-   **Manual install:**
-   [Download from GitHub releases](https://github.com/casey/just/releases)
+   **Manual install:** [Download from GitHub
+   releases](https://github.com/casey/just/releases)
 
-   > **Note:** After installing Git or Just, you may need to **restart your terminal** for the commands to be recognized.
+   > **Note:** After installing Git or Just, you may need to **restart your terminal**
+   > for the commands to be recognized.
 
 4. (Recommended) Install VS Code
 
@@ -103,13 +106,19 @@ topic without touching the rest.
    winget install --id Microsoft.VisualStudioCode -e
    ```
 
-   **macOS/Linux:**
-   [Download from code.visualstudio.com](https://code.visualstudio.com/download)
+   **macOS/Linux:** [Download from
+   code.visualstudio.com](https://code.visualstudio.com/download)
 
 5. (Recommended) Install VS Code extensions
-   - [Jupyter Extension for VS Code](https://marketplace.visualstudio.com/items?itemName=ms-toolsai.jupyter)
-   - [vscode-stata for running Stata code](https://marketplace.visualstudio.com/items?itemName=kylebutts.vscode-stata)
-   - [GitHub Copilot Chat](https://marketplace.visualstudio.com/items?itemName=GitHub.copilot-chat) or [Claude Code](https://marketplace.visualstudio.com/items?itemName=anthropic.claude-code) for AI assistance
+   - [Jupyter Extension for VS
+     Code](https://marketplace.visualstudio.com/items?itemName=ms-toolsai.jupyter)
+   - [vscode-stata for running Stata
+     code](https://marketplace.visualstudio.com/items?itemName=kylebutts.vscode-stata)
+   - [GitHub Copilot
+     Chat](https://marketplace.visualstudio.com/items?itemName=GitHub.copilot-chat) or
+     [Claude
+     Code](https://marketplace.visualstudio.com/items?itemName=anthropic.claude-code)
+     for AI assistance
 
 ### Setup Steps
 
@@ -127,13 +136,13 @@ Copy the example environment file:
 **Windows:**
 
 ```bash
-copy .env-example .env
+copy .env.example .env
 ```
 
 **macOS/Linux:**
 
 ```bash
-cp .env-example .env
+cp .env.example .env
 ```
 
 Open `.env` in a text editor and set your Stata executable path:
@@ -190,8 +199,8 @@ global data_root "D:/Dropbox/ProjectName/data"
 global data_root "C:/Users/YourName/Documents/Research/ProjectName/data"
 ```
 
-**Note:** `config.do` is gitignored and never committed to version control. If you
-don't create it, the template defaults to using `data/` in the project root.
+**Note:** `config.do` is gitignored and never committed to version control. If you don't
+create it, the template defaults to using `data/` in the project root.
 
 #### 4. Set up coding environment
 
@@ -223,7 +232,9 @@ Batch mode runs Stata from the command line and automatically creates log files:
 just stata-do examples/demo/stata-demo.do
 ```
 
-> **What is batch mode?** Running Stata from the command line instead of the GUI. This creates automatic log files that are useful for debugging and working with AI assistants.
+> **What is batch mode?** Running Stata from the command line instead of the GUI. This
+> creates automatic log files that are useful for debugging and working with AI
+> assistants.
 
 ##### Option B: Interactive mode
 
@@ -256,7 +267,8 @@ do examples/demo/stata-demo.do
 
 **Problem:** `Stata executable not found`
 
-- **Solution:** Check that the path in `.env` exactly matches your Stata installation location. Use forward slashes (`/`) even on Windows.
+- **Solution:** Check that the path in `.env` exactly matches your Stata installation
+  location. Use forward slashes (`/`) even on Windows.
 
 **Problem:** Error about spaces in path
 
@@ -266,14 +278,14 @@ do examples/demo/stata-demo.do
 
 - **Solution:** Make sure you ran `just stata-setup` from the project root directory
 
----
+----------------------------------------------------------------------------------------
 
 ## Understanding the Full Template Pipeline
 
 ### Understanding `run.do`
 
-`run.do` is the entry point. It finds the project root, sets up the session, then
-chains the three pipelines, each behind a switch:
+`run.do` is the entry point. It finds the project root, sets up the session, then chains
+the three pipelines, each behind a switch:
 
 ```stata
 // Set to 0 to skip during development
@@ -310,8 +322,8 @@ do "scripts/01_construct/00_master_construct.do"         // Construct
 do "scripts/02_analysis/00_master_analysis.do"           // Analysis
 ```
 
-The setup line is what finds the project root, so you never have to `cd` first. A
-master run without it stops with a message telling you to run it.
+The setup line is what finds the project root, so you never have to `cd` first. A master
+run without it stops with a message telling you to run it.
 
 ### Adding a round or a cleaning module
 
@@ -334,7 +346,7 @@ Running Stata in batch mode (`stata -e` or via `just` commands) is recommended b
 - Captures all output for debugging
 - More reproducible than interactive execution
 
----
+----------------------------------------------------------------------------------------
 
 ## Tier 2: Add Task Runner
 
@@ -342,7 +354,8 @@ Running Stata in batch mode (`stata -e` or via `just` commands) is recommended b
 
 **What you get:** Simple commands instead of typing full paths
 
-> **Note:** Tier 1 already includes Just installation, so you can skip directly to using the commands.
+> **Note:** Tier 1 already includes Just installation, so you can skip directly to using
+> the commands.
 
 ### Available Commands
 
@@ -372,7 +385,7 @@ just system-info
 
 That's it! No additional installation needed.
 
----
+----------------------------------------------------------------------------------------
 
 ## Tier 3: Add Dependency Tracking
 
@@ -380,12 +393,14 @@ That's it! No additional installation needed.
 
 **What you get:** Incremental builds - only rebuild what changed
 
-> **Incremental builds:** Only re-run scripts whose inputs have changed, saving time on large projects.
+> **Incremental builds:** Only re-run scripts whose inputs have changed, saving time on
+> large projects.
 
 ### When to Use This Tier
 
-Use dependency tracking if your full pipeline takes **more than 5 minutes** and you're frequently
-making changes to individual do-files. For most projects, Tier 1 or 2 is sufficient.
+Use dependency tracking if your full pipeline takes **more than 5 minutes** and you're
+frequently making changes to individual do-files. For most projects, Tier 1 or 2 is
+sufficient.
 
 ### Setup
 
@@ -403,8 +418,7 @@ winget install --id astral-sh.uv -e
 brew install uv
 ```
 
-**Manual install:**
-See [https://docs.astral.sh/uv/](https://docs.astral.sh/uv/)
+**Manual install:** See <https://docs.astral.sh/uv/>
 
 Then sync the Python environment:
 
@@ -434,25 +448,25 @@ scons reads the `SConstruct` file which defines dependencies:
 ```python
 # When income.do changes, rebuild just that module's file
 node = round_env.StataBuild(
-    target='data/clean/baseline/income.dta',
-    source='scripts/00_cleaning/01_baseline/03_income.do',
+    target="data/clean/baseline/income.dta",
+    source="scripts/00_cleaning/01_baseline/03_income.do",
 )
 ```
 
 If you modify `income.do`, scons re-runs that module, the merge that depends on it, and
 everything downstream, but leaves the other modules alone.
 
-The graph is generated by looping over the round folders under
-`scripts/00_cleaning/`, the same folders Stata reads, so adding a round or a module
-needs no change to `SConstruct`.
+The graph is generated by looping over the round folders under `scripts/00_cleaning/`,
+the same folders Stata reads, so adding a round or a module needs no change to
+`SConstruct`.
 
----
+----------------------------------------------------------------------------------------
 
 ## Tier 4: Full Development Environment
 
 **Using dependency tracking?** Add IDE integration and automated quality checks.
 
-**What you get:** Interactive Stata in VS Code, automatic linting, pre-commit hooks
+**What you get:** Interactive Stata in VS Code, automatic linting, git hooks
 
 ### Setup
 
@@ -462,7 +476,7 @@ Run the automated setup command:
 just get-started
 ```
 
-This installs everything: `uv`, `git`, `quarto`, `markdownlint`, `nbstata`, Stata packages.
+This installs everything: `uv`, `git`, `quarto`, `panache`, `nbstata`, Stata packages.
 
 ### Features
 
@@ -470,16 +484,19 @@ This installs everything: `uv`, `git`, `quarto`, `markdownlint`, `nbstata`, Stat
 
 Run Stata interactively in VS Code, similar to Ctrl+D workflow:
 
-1. Install the [vscode-stata](https://marketplace.visualstudio.com/items?itemName=kylebutts.vscode-stata) extension
+1. Install the
+   [vscode-stata](https://marketplace.visualstudio.com/items?itemName=kylebutts.vscode-stata)
+   extension
 2. Test with files in `examples/demo/`
-3. Select the nbstata kernel at `.venv/Scripts/python.exe` (Windows) or `.venv/bin/python` (macOS/Linux)
+3. Select the nbstata kernel at `.venv/Scripts/python.exe` (Windows) or
+   `.venv/bin/python` (macOS/Linux)
 
 #### Code Quality
 
 ```bash
 just lint-stata    # Check Stata code quality
-just lint-py       # Check Python code
-just fmt-markdown  # Format markdown files
+just lint          # Check Python, markdown and Quarto files
+just fmt           # Format Python, markdown and Quarto files
 ```
 
 #### Report Generation
@@ -489,7 +506,7 @@ just render-report  # Generate analysis report
 just preview-report # Preview in browser
 ```
 
----
+----------------------------------------------------------------------------------------
 
 ## Customizing for Your Project
 
@@ -508,7 +525,8 @@ Place raw data in `data/raw/` and update the do-files to reference your files.
 3. Place raw data in `<your-data-path>/raw/`
 
 The template automatically uses your configured path while keeping your code repository
-clean and portable. The `config.do` file is gitignored to protect sensitive path information.
+clean and portable. The `config.do` file is gitignored to protect sensitive path
+information.
 
 ### Update Analysis Scripts
 
@@ -520,9 +538,9 @@ Start with the settings, then work through the three pipelines in order:
 Cleaning (`scripts/00_cleaning/<round>/`):
 
 - **01_import_raw.do**: Point it at your raw file and check the ID variable
-- **NN_\<topic\>.do**: One file per survey topic, numbered 02 to 98. Each pulls only its
-  own columns, cleans them, labels them, and saves its own file. Copy an existing module
-  to start a new one.
+- **NN\_\<topic\>.do**: One file per survey topic, numbered 02 to 98. Each pulls only
+  its own columns, cleans them, labels them, and saves its own file. Copy an existing
+  module to start a new one.
 - **99_merge_modules.do**: Usually needs no change; it merges the modules 1:1 on the ID
 
 Construct (`scripts/01_construct/`):
@@ -533,7 +551,7 @@ Construct (`scripts/01_construct/`):
 
 Analysis (`scripts/02_analysis/`):
 
-- **_specs.do**: Your specification in one place: controls, fixed effects, clustering,
+- **\_specs.do**: Your specification in one place: controls, fixed effects, clustering,
   the specifications to estimate, and one macro per outcome family from your
   pre-analysis plan
 - **03_results_warehouse.do**: Estimates every pre-specified regression and stores the
@@ -541,14 +559,13 @@ Analysis (`scripts/02_analysis/`):
   outcome per specification, with the estimate, its standard error, the confidence
   interval, the sample size and the control-group mean
 - **01_balance.do**, **02_descriptives.do**, **04_tables_main.do**, **05_figures.do**,
-  **06_robustness.do**: the tables and figures themselves, named to match your PAP
-  table numbers
+  **06_robustness.do**: the tables and figures themselves, named to match your PAP table
+  numbers
 
 The warehouse is the reason the analysis folder is numbered the way it is. Estimation
 happens once, in `03_results_warehouse.do`; everything after it reads that dataset
-rather than re-running regressions, so a number in a table, a figure and a report
-always comes from the same row. When you quote a result in a draft, quote it from
-there.
+rather than re-running regressions, so a number in a table, a figure and a report always
+comes from the same row. When you quote a result in a draft, quote it from there.
 
 ### IPA Visualizations (for IPA Staff)
 
@@ -559,7 +576,7 @@ github install PovertyAction/ipaplots
 
 The template automatically uses IPA branding when `ipaplots` is available.
 
----
+----------------------------------------------------------------------------------------
 
 ## Best Practices
 
@@ -584,7 +601,7 @@ Before increasing `maxvar`, consider:
 2. **Reshape to long format**: Wide loops are slow; long operations are fast
 3. **Modularize**: Clean one survey module at a time
 
----
+----------------------------------------------------------------------------------------
 
 ## Troubleshooting
 
@@ -598,8 +615,8 @@ Before increasing `maxvar`, consider:
 - Restart your terminal after installation
 - Ensure you ran `uv sync` to create the Python environment (for scons)
 - Activate the environment manually if needed:
-    - Windows: `.venv/Scripts/activate`
-    - macOS/Linux: `source .venv/bin/activate`
+  - Windows: `.venv/Scripts/activate`
+  - macOS/Linux: `source .venv/bin/activate`
 
 ### Path issues on Windows
 
@@ -619,12 +636,17 @@ Before increasing `maxvar`, consider:
 
 ## Glossary
 
-**Batch mode**: Running Stata from the command line instead of the GUI, which creates automatic log files.
+**Batch mode**: Running Stata from the command line instead of the GUI, which creates
+automatic log files.
 
-**Dependency tracking**: A system that tracks which files depend on other files, so only necessary scripts are re-run when changes are made.
+**Dependency tracking**: A system that tracks which files depend on other files, so only
+necessary scripts are re-run when changes are made.
 
-**Incremental builds**: Only rebuilding outputs that have changed or depend on changed inputs, rather than rebuilding everything from scratch.
+**Incremental builds**: Only rebuilding outputs that have changed or depend on changed
+inputs, rather than rebuilding everything from scratch.
 
-**Virtual environment**: An isolated Python environment that keeps project dependencies separate from system-wide Python packages.
+**Virtual environment**: An isolated Python environment that keeps project dependencies
+separate from system-wide Python packages.
 
-**Task runner**: A tool (like `just`) that provides shortcuts for commonly-used command sequences.
+**Task runner**: A tool (like `just`) that provides shortcuts for commonly-used command
+sequences.

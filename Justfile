@@ -5,19 +5,17 @@
 # Quick reference:
 #   just get-started           - Setup project environment
 #   just stata-setup           - One-time Stata setup (install setroot + packages)
-#   just stata-run             - Run the full project (all three pipelines)
-#   just stata-clean-data      - Run the cleaning pipeline only
-#   just stata-construct       - Run the construct pipeline only
-#   just stata-analyse         - Run the analysis pipeline only
+#   just stata-run             - Run the full analysis pipeline
 #   just stata-script <path>   - Run one file, e.g. 00_cleaning/01_baseline/03_income
 #   just stata-config          - Show Stata configuration
-#   just help                  - Show available commands
-#
-# For full command list: just --list
+#   just                       - List all available commands
 # ==============================================================================
 
 set windows-shell := ["powershell.exe", "-NoLogo", "-Command"]
-set dotenv-load := true
+set dotenv-load
+
+# Scripts print non-ASCII; Windows consoles need UTF-8.
+export PYTHONUTF8 := "1"
 
 # Configuration variables
 
@@ -31,141 +29,179 @@ stata_edition := env_var_or_default("STATA_EDITION", "se")
 stata_mode := env_var_or_default("STATA_MODE", "-e")
 stata_options := env_var_or_default("STATA_OPTIONS", "")
 
+# List available recipes
+[private]
+default:
+    @just --list
+
 # ==============================================================================
 # ESSENTIAL COMMANDS - Start here
 # ==============================================================================
 
 # Display system information
+[group("setup")]
 system-info:
     @echo "CPU architecture: {{ arch() }}"
     @echo "Operating system type: {{ os_family() }}"
     @echo "Stata command: {{ stata_cmd }}"
     @echo "Stata options: {{ stata_options }}"
 
-# Clean venv
+# Remove the virtual environment and tool caches
+[group("setup")]
+[unix]
 clean:
-    rm -rf .venv
+    rm -rf .venv .pytest_cache .ruff_cache
 
-# Setup environment
-get-started: pre-install venv stata-install-packages
+# Remove the virtual environment and tool caches
+[group("setup")]
+[windows]
+clean:
+    Remove-Item -Recurse -Force -ErrorAction SilentlyContinue .venv, .pytest_cache, .ruff_cache
+
+# Install required system tools, build the environment, install Stata packages
+[group("setup")]
+get-started: pre-install setup stata-install-packages
     @echo "Project setup complete! Virtual environment created and Stata packages installed."
     @echo "To start working, activate the virtual environment:"
     @echo "{{ if os_family() == "windows" { ".venv\\Scripts\\activate" } else { "source .venv/bin/activate" } }}"
 
-# Update project software versions in requirements
+# Lockfile only: pyproject.toml lower bounds stay put (uv can't bump them).
+# Upgrade Python and hook versions, then lint and test
+[group("setup")]
 update-reqs:
     uv lock --upgrade
     uv sync
-    pre-commit autoupdate
+    uv run prek autoupdate
+    just check
+    just test
 
-# create virtual environment
-venv:
+# Install Python dependencies, configure nbstata, install git hooks, create .env
+[group("setup")]
+setup:
     uv sync
     uv run python -m nbstata.install --sys-prefix --conf-file
     uv run python -c "import re;from pathlib import Path;c=Path('.venv/etc/nbstata.conf');d=str(Path(r'{{ stata_cmd }}').parent);e='{{ stata_edition }}';t=re.sub(r'^stata_dir =.*$',lambda m:'stata_dir = '+d,c.read_text(),flags=re.MULTILINE);c.write_text(re.sub(r'^edition =.*$',lambda m:'edition = '+e,t,flags=re.MULTILINE))"
-    uv tool install pre-commit
-    uv run pre-commit install
+    uv run prek install
+    uv run python -c "import pathlib, shutil; p = pathlib.Path('.env'); p.exists() or shutil.copy('.env.example', p)"
 
 # Show Stata configuration
+[group("stata")]
 stata-config:
     @echo "=== STATA CONFIGURATION ==="
     @echo "Command: {{ stata_cmd }}"
     @echo "Mode: {{ stata_mode }}"
     @echo "Options: {{ stata_options }}"
     @echo ""
-    @echo "To customize, copy .env-example to .env and modify STATA_* variables"
+    @echo "To customize, copy .env.example to .env and modify STATA_* variables"
 
 # Run an individual Stata do-file
+[group("stata")]
 [windows]
 stata-do dofile:
     @echo "Running Stata do file..."
     @Start-Process -FilePath "{{ stata_cmd }}" -ArgumentList '{{ stata_mode }}', 'do', '{{ dofile }}' -Wait -NoNewWindow
 
 # Run an individual Stata do-file
+[group("stata")]
 [unix]
 stata-do dofile:
     @echo "Running Stata do file..."
     "{{ stata_cmd }}" {{ stata_options }} {{ stata_mode }} do "{{ dofile }}"
 
 # Run traditional Stata master do-file (the main way to run your analysis)
+[group("stata")]
 [windows]
 stata-run:
     @Start-Process -FilePath "{{ stata_cmd }}" -ArgumentList '{{ stata_mode }}', 'do', 'scripts/run.do' -Wait -NoNewWindow -PassThru ; $log = Get-Content run.log -Tail 40 ; $log ; if ($p.ExitCode -ne 0) { exit $p.ExitCode } ; if ($log -match '^\s*r\(\d+\);') { exit 1 }
 
 # Run traditional Stata master do-file (the main way to run your analysis)
+[group("stata")]
 [unix]
 stata-run:
     @echo "Running Stata analysis pipeline..."
     "{{ stata_cmd }}" {{ stata_options }} {{ stata_mode }} do "scripts/run.do"
     @echo "Pipeline running. Check the log file: run.log"
 
+
 # Run the cleaning pipeline only (raw -> clean, one topic module at a time)
 # Optionally pass a single round: just stata-clean-data baseline
+[group("stata")]
 [windows]
 stata-clean-data round="":
     @echo "Running cleaning pipeline {{ round }}..."
     @& "{{ stata_cmd }}" {{ stata_options }} {{ stata_mode }} do "scripts/run.do" "00_cleaning/00_master_cleaning" "{{ round }}"
 
+# Run the cleaning pipeline only (raw -> clean, one topic module at a time)
+[group("stata")]
 [unix]
 stata-clean-data round="":
     @echo "Running cleaning pipeline {{ round }}..."
     "{{ stata_cmd }}" {{ stata_options }} {{ stata_mode }} do "scripts/run.do" "00_cleaning/00_master_cleaning" "{{ round }}"
 
 # Run the construct pipeline only (clean rounds -> panel -> analysis data)
+[group("stata")]
 [windows]
 stata-construct:
     @echo "Running construct pipeline..."
     @& "{{ stata_cmd }}" {{ stata_options }} {{ stata_mode }} do "scripts/run.do" "01_construct/00_master_construct"
 
+# Run the construct pipeline only (clean rounds -> panel -> analysis data)
+[group("stata")]
 [unix]
 stata-construct:
     @echo "Running construct pipeline..."
     "{{ stata_cmd }}" {{ stata_options }} {{ stata_mode }} do "scripts/run.do" "01_construct/00_master_construct"
 
-# Run the analysis pipeline only (analysis data -> tables and figures)
+# Run the analysis pipeline only (analysis data -> warehouse -> tables and figures)
+[group("stata")]
 [windows]
 stata-analyse:
     @echo "Running analysis pipeline..."
     @& "{{ stata_cmd }}" {{ stata_options }} {{ stata_mode }} do "scripts/run.do" "02_analysis/00_master_analysis"
 
+# Run the analysis pipeline only (analysis data -> warehouse -> tables and figures)
+[group("stata")]
 [unix]
 stata-analyse:
     @echo "Running analysis pipeline..."
     "{{ stata_cmd }}" {{ stata_options }} {{ stata_mode }} do "scripts/run.do" "02_analysis/00_master_analysis"
 
 # Run one-time project setup (install setroot and packages)
+[group("stata")]
 [windows]
-stata-setup: venv
+stata-setup: setup
     @echo "Running one-time project setup..."
     @& "{{ stata_cmd }}" {{ stata_options }} {{ stata_mode }} do "setup.do"
 
 # Run one-time project setup (install setroot and packages)
+[group("stata")]
 [unix]
-stata-setup: venv
+stata-setup: setup
     @echo "Running one-time project setup..."
     "{{ stata_cmd }}" {{ stata_options }} {{ stata_mode }} do "setup.do"
 
-# Run a specific analysis script via the runner pattern
-
-# Usage: just stata-script 00_cleaning/01_baseline/03_income
+# Run a single analysis script via the runner
+# (e.g. just stata-script 00_cleaning/01_baseline/03_income)
+[group("stata")]
 [windows]
 stata-script script:
     @echo "Running script: {{ script }}"
-    @$env:IPA_QUIET='1'; & "{{ stata_cmd }}" {{ stata_options }} {{ stata_mode }} do "scripts/run.do" "{{ script }}"
+    @& "{{ stata_cmd }}" {{ stata_options }} {{ stata_mode }} do "scripts/run.do" "{{ script }}"
 
-# Run a specific analysis script via the runner pattern
-
-# Usage: just stata-script 00_cleaning/01_baseline/03_income
+# Run a single analysis script via the runner
+# (e.g. just stata-script 00_cleaning/01_baseline/03_income)
+[group("stata")]
 [unix]
 stata-script script:
     @echo "Running script: {{ script }}"
-    IPA_QUIET=1 "{{ stata_cmd }}" {{ stata_options }} {{ stata_mode }} do "scripts/run.do" "{{ script }}"
+    "{{ stata_cmd }}" {{ stata_options }} {{ stata_mode }} do "scripts/run.do" "{{ script }}"
 
 # ==============================================================================
 # SETUP & INSTALLATION
 # ==============================================================================
 
 # Check Stata installation and version
+[group("setup")]
 [windows]
 stata-check-installation: stata-config
     @echo "Checking Stata installation..."
@@ -176,12 +212,14 @@ stata-check-installation: stata-config
     @Remove-Item "_stata_check.do", "_stata_check.log" -ErrorAction SilentlyContinue; $null
 
 # Check Stata installation and version
+[group("setup")]
 [unix]
 stata-check-installation: stata-config
     @echo "Checking Stata installation..."
     @"{{ stata_cmd }}" {{ stata_options }} {{ stata_mode }} "display \"Stata version: \" c(version); display \"Stata flavor: \" c(flavor); display \"Stata edition: \" c(edition_real); display \"System: \" c(os) \" \" c(machine_type)"
 
 # Install Stata packages from requirements file
+[group("setup")]
 [windows]
 stata-install-packages: stata-check-installation
     @echo "Installing Stata packages from requirements..."
@@ -189,6 +227,7 @@ stata-install-packages: stata-check-installation
     @echo "Check Stata installation..."
 
 # Install Stata packages from requirements file
+[group("setup")]
 [unix]
 stata-install-packages: stata-check-installation
     @echo "Installing Stata packages from requirements..."
@@ -201,29 +240,44 @@ stata-install-packages: stata-check-installation
 # ==============================================================================
 
 # Launch Jupyter Lab for interactive analysis
+[group("develop")]
 lab:
     uv run jupyter lab
+
+# Preview the Quarto project
+[group("develop")]
+preview-docs:
+    quarto preview
+
+# Render the Quarto project
+[group("develop")]
+build-docs:
+    quarto render
 
 # ==============================================================================
 # DOCUMENTATION & REPORTS
 # ==============================================================================
 
 # Render analysis report with Stata outputs
+[group("report")]
 render-report path:
     @echo "Rendering analysis report..."
     quarto render {{ path }}
 
 # Render report as html
+[group("report")]
 render-html path:
     @echo "Rendering analysis report as HTML..."
     quarto render {{ path }} --to html
 
 # Render report as PDF
+[group("report")]
 render-pdf path:
     @echo "Rendering analysis report as PDF..."
     quarto render {{ path }} --to typst
 
 # Render report as DOCX (Word)
+[group("report")]
 render-docx path:
     @echo "Rendering analysis report as DOCX..."
     quarto render {{ path }} --to docx
@@ -231,10 +285,12 @@ render-docx path:
     uv run python reports/merge_cover_page.py
 
 # Preview analysis report
+[group("report")]
 preview-report path:
     quarto preview {{ path }}
 
 # Convert PDF figures to PNG for DOCX compatibility
+[group("report")]
 convert-figures:
     @echo "Converting PDF figures to PNG..."
     uv run python reports/convert_figures.py
@@ -243,77 +299,75 @@ convert-figures:
 # CODE QUALITY & FORMATTING
 # ==============================================================================
 
-# Lint python code
-lint-py:
+# Lint, type-check and format-check Python, markdown and Quarto (no changes)
+[group("check")]
+lint:
     uv run ruff check
+    uv run ruff format --check
+    uv run ty check
+    uv run panache format --check .
+    uv run panache lint .
 
-# Format python code
-fmt-python:
+# Format Python, markdown and Quarto files
+[group("check")]
+fmt:
+    uv run ruff check --fix
     uv run ruff format
+    uv run panache format .
 
-# Format a single python file, "f"
-fmt-py f:
-    uv run ruff format {{ f }}
-
-# Format all markdown and config files
-fmt-markdown:
-    markdownlint-cli2 --config {{ justfile_directory() }}/.markdownlint.yaml "**/*.{md,qmd}" "#.venv" --fix
-
-# Format a single markdown file, "f"
-fmt-md f:
-    markdownlint-cli2 --config {{ justfile_directory() }}/.markdownlint.yaml {{ f }} --fix
-
-# Check format of all markdown files
-fmt-check-markdown:
-    markdownlint-cli2 --config {{ justfile_directory() }}/.markdownlint.yaml "**/*.{md,qmd}" "#.venv"
-
-# Lint every project do-file against the DIME Stata Style Guide.
-# The work is done by .config/stata/lint_project.do, which lists the folders
-# to check (`lint' does not recurse into subfolders) and points Stata at the
-# project's Python environment, which is where pandas and openpyxl live.
-# Lint Stata code (all pipeline folders)
+# Lint Stata code with stata_linter
+[group("check")]
 [windows]
 lint-stata:
     @echo "Linting Stata do-files..."
-    @$env:IPA_QUIET='1'; Start-Process -FilePath "{{ stata_cmd }}" -ArgumentList '{{ stata_mode }}', 'do', '.config/stata/lint_project.do' -Wait -NoNewWindow
-    @echo "Stata linting reports saved to: logs/lint_*.xlsx"
+    @& "{{ stata_cmd }}" {{ stata_options }} {{ stata_mode }} "stata_linter, path(scripts) excel(logs/stata_linter_report.xlsx) replace"
+    @echo "Stata linting report saved to: logs/stata_linter_report.xlsx"
 
-# Lint every project do-file against the DIME Stata Style Guide.
-# See the comment on the Windows recipe above.
-# Lint Stata code (all pipeline folders)
+# Lint Stata code with stata_linter
+[group("check")]
 [unix]
 lint-stata:
     @echo "Linting Stata do-files..."
-    @IPA_QUIET=1 "{{ stata_cmd }}" {{ stata_options }} {{ stata_mode }} do ".config/stata/lint_project.do"
-    @echo "Stata linting reports saved to: logs/lint_*.xlsx"
+    @"{{ stata_cmd }}" {{ stata_options }} {{ stata_mode }} "stata_linter, path(scripts) excel(logs/stata_linter_report.xlsx) replace"
+    @echo "Stata linting report saved to: logs/stata_linter_report.xlsx"
 
 # Lint specific Stata file
+[group("check")]
 [windows]
 lint-stata-file f:
     @echo "Linting Stata file: {{ f }}"
-    @$env:IPA_QUIET='1'; Start-Process -FilePath "{{ stata_cmd }}" -ArgumentList '{{ stata_mode }}', 'do', '.config/stata/lint_project.do', '{{ f }}' -Wait -NoNewWindow
+    @& "{{ stata_cmd }}" {{ stata_options }} {{ stata_mode }} "stata_linter, path({{ f }}) excel(logs/stata_linter_{{ file_stem(f) }}.xlsx) replace"
 
 # Lint specific Stata file
+[group("check")]
 [unix]
 lint-stata-file f:
     @echo "Linting Stata file: {{ f }}"
-    @IPA_QUIET=1 "{{ stata_cmd }}" {{ stata_options }} {{ stata_mode }} do ".config/stata/lint_project.do" "{{ f }}"
+    @"{{ stata_cmd }}" {{ stata_options }} {{ stata_mode }} "stata_linter, path({{ f }}) excel(logs/stata_linter_{{ file_stem(f) }}.xlsx) replace"
 
-# Check if the Stata linter is installed and provide installation instructions
+# Check if stata_linter is installed and provide installation instructions
+[group("check")]
 [windows]
 stata-check-linter:
-    @echo "Checking for the Stata linter (lint, from repkit)..."
-    @$env:IPA_QUIET='1'; Start-Process -FilePath "{{ stata_cmd }}" -ArgumentList '{{ stata_mode }}', 'do', '.config/stata/check_linter.do' -Wait -NoNewWindow
-    @Get-Content check_linter.log | Where-Object { $_ -notmatch '^(\.|>|\s*\d+\.)' }
+    @echo "Checking for stata_linter installation..."
+    @& "{{ stata_cmd }}" {{ stata_options }} {{ stata_mode }} "capture which stata_linter; if _rc != 0 { di as error `\"stata_linter not installed`\"; di `\"Install with: just stata-install-packages`\" } else { di as result `\"stata_linter is installed and ready to use!`\" }"
 
-# Check if the Stata linter is installed and provide installation instructions
+# Check if stata_linter is installed and provide installation instructions
+[group("check")]
 [unix]
 stata-check-linter:
-    @echo "Checking for the Stata linter (lint, from repkit)..."
-    @IPA_QUIET=1 "{{ stata_cmd }}" {{ stata_options }} {{ stata_mode }} do ".config/stata/check_linter.do"
-    @grep -vE '^(\.|>|[[:space:]]*[0-9]+\.)' check_linter.log
+    @echo "Checking for stata_linter installation..."
+    @"{{ stata_cmd }}" {{ stata_options }} {{ stata_mode }} "capture which stata_linter; if _rc != 0 { di as error \"stata_linter not installed\"; di \"Install with: just stata-install-packages\" } else { di as result \"stata_linter is installed and ready to use!\" }"
 
-fmt-all: lint-py fmt-python fmt-markdown lint-stata
+# Run the test suite
+[group("check")]
+test *args:
+    uv run pytest {{ args }}
+
+# Run all git hooks against all files (no Stata needed)
+[group("check")]
+check:
+    uv run prek run --all-files
 
 # ==============================================================================
 # ADVANCED - Dependency tracking with scons
@@ -322,47 +376,50 @@ fmt-all: lint-py fmt-python fmt-markdown lint-stata
 # ==============================================================================
 
 # Run Stata analysis using statacons (rebuilds only changed files)
+[group("scons")]
 stata-build:
     uv run scons
 
-# Run specific Stata analysis targets
+# Build only the data pipeline
+[group("scons")]
 stata-data:
     uv run scons data
 
+# Build only the analysis tables
+[group("scons")]
 stata-analysis:
     uv run scons analysis
 
+# Build only the figures
+[group("scons")]
 stata-figures:
     uv run scons figures
 
 # Clean Stata outputs (preserves .gitkeep files)
+[group("scons")]
 stata-clean:
     uv run scons -c
 
 # Quick data check - show basic info about analysis data
+[group("scons")]
 data-info:
     uv run scons data
     @echo "Analysis data created. Check logs/ for data cleaning logs."
 
-# Run data quality checks (runs the cleaning pipeline)
-[windows]
+# Run data quality checks
+[group("stata")]
 data-check:
     @echo "Running data quality checks..."
     @& "{{ stata_cmd }}" {{ stata_options }} {{ stata_mode }} do "scripts/run.do" "00_cleaning/00_master_cleaning"
     @echo "Check logs/cleaning_<round>.log for results"
 
-# Run data quality checks (runs the cleaning pipeline)
-[unix]
-data-check:
-    @echo "Running data quality checks..."
-    "{{ stata_cmd }}" {{ stata_options }} {{ stata_mode }} do "scripts/run.do" "00_cleaning/00_master_cleaning"
-    @echo "Check logs/cleaning_<round>.log for results"
-
 # Generate only tables (no figures)
+[group("scons")]
 stata-tables:
     uv run scons analysis
 
 # Comprehensive analysis pipeline with status updates
+[group("scons")]
 stata-full:
     @echo "Starting full Stata analysis pipeline..."
     @echo "Step 1: Data cleaning and preparation"
@@ -377,46 +434,30 @@ stata-full:
 # HELP & UTILITIES
 # ==============================================================================
 
-# Enhanced help with better organization
+# Show available commands
+[group("setup")]
 help:
-    @echo "=== PROJECT COMMANDS ==="
-    @echo "just get-started          - Initial setup (install tools + create venv)"
-    @echo "just stata-setup          - One-time Stata setup (install setroot + packages)"
-    @echo "just stata-config         - Show Stata configuration"
-    @echo "just system-info          - Display system information"
-    @echo ""
-    @echo "=== STATA ANALYSIS ==="
-    @echo "just stata-run            - Run the full project (all three pipelines)"
-    @echo "just stata-clean-data     - Cleaning pipeline only (raw -> clean, per round)"
-    @echo "just stata-construct      - Construct pipeline only (clean -> analysis data)"
-    @echo "just stata-analyse        - Analysis pipeline only (tables and figures)"
-    @echo "just stata-script <path>  - Run one file, e.g. 00_cleaning/01_baseline/03_income"
-    @echo "just stata-do <file>      - Run any do-file directly"
-    @echo ""
-    @echo "=== ADVANCED (scons) ==="
-    @echo "just stata-full           - Complete Stata analysis with dependency tracking"
-    @echo "just stata-build          - Build with scons (only rebuilds changed files)"
-    @echo ""
-    @echo "For complete command list, see: just --list"
-
-# Run pre-commit hooks
-pre-commit-run:
-    pre-commit run
+    @just --list
 
 # ==============================================================================
 # PLATFORM-SPECIFIC INSTALLATION (called by get-started)
 # ==============================================================================
 
+# Install required system tools
+[group("setup")]
 [windows]
 pre-install:
-    winget install astral-sh.uv Git.Git GitHub.cli Posit.Quarto OpenJS.NodeJS
-    npm install -g markdownlint-cli2
+    winget install astral-sh.uv Git.Git GitHub.cli Posit.Quarto
 
+# Install required system tools
+[group("setup")]
 [linux]
 pre-install:
-    brew install uv gh markdownlint-cli2
+    brew install uv gh
 
+# Install required system tools
+[group("setup")]
 [macos]
 pre-install:
-    brew install uv gh markdownlint-cli2
+    brew install uv gh
     brew install --cask quarto
