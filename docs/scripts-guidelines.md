@@ -67,7 +67,7 @@ So a change to the specification is one edit, applied to every round by construc
 
 ## Where the rounds get joined
 
-In `01_construct/01_append_rounds.do`, which **appends** the rounds — stacks their rows — rather
+In `01_construct/01_construct_panel.do`, which **appends** the rounds — stacks their rows — rather
 than merging them side by side. It adds two variables: `round`, a string holding the round name
 taken from the folder, and `round_num`, its numeric twin via `encode`, because fixed effects and
 `xt-` commands need a number.
@@ -77,7 +77,9 @@ per round — which also catches an ID accidentally reused across rounds. Append
 where cross-round inconsistencies surface: a variable stored as a string in one round and numeric
 in another stops the pipeline here, the right place to find out.
 
-Construct then loads the panel and builds analysis variables. This is done here instead of the per round cleaning stages. Building an index separately per round would risk the rounds ending
+The same file then builds the analysis variables, over the stacked panel. This is done here
+instead of the per round cleaning stages, and in the same file as the append so that no one can
+run one without the other. Building an index separately per round would risk the rounds ending
 up with different definitions, so a difference between them could be the measure drifting rather
 than a real change.
 

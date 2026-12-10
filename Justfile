@@ -5,8 +5,11 @@
 # Quick reference:
 #   just get-started           - Setup project environment
 #   just stata-setup           - One-time Stata setup (install setroot + packages)
-#   just stata-run             - Run the full analysis pipeline
-#   just stata-script <name>   - Run a single script (e.g., 01_data_cleaning)
+#   just stata-run             - Run the full project (all three pipelines)
+#   just stata-clean-data      - Run the cleaning pipeline only
+#   just stata-construct       - Run the construct pipeline only
+#   just stata-analyse         - Run the analysis pipeline only
+#   just stata-script <path>   - Run one file, e.g. 00_cleaning/01_baseline/03_income
 #   just stata-config          - Show Stata configuration
 #   just help                  - Show available commands
 #
@@ -87,14 +90,48 @@ stata-do dofile:
 # Run traditional Stata master do-file (the main way to run your analysis)
 [windows]
 stata-run:
-    @Start-Process -FilePath "{{ stata_cmd }}" -ArgumentList '{{ stata_mode }}', 'do', 'do_files/00_run.do' -Wait -NoNewWindow -PassThru ; $log = Get-Content 00_run.log -Tail 40 ; $log ; if ($p.ExitCode -ne 0) { exit $p.ExitCode } ; if ($log -match '^\s*r\(\d+\);') { exit 1 }
+    @Start-Process -FilePath "{{ stata_cmd }}" -ArgumentList '{{ stata_mode }}', 'do', 'scripts/run.do' -Wait -NoNewWindow -PassThru ; $log = Get-Content run.log -Tail 40 ; $log ; if ($p.ExitCode -ne 0) { exit $p.ExitCode } ; if ($log -match '^\s*r\(\d+\);') { exit 1 }
 
 # Run traditional Stata master do-file (the main way to run your analysis)
 [unix]
 stata-run:
     @echo "Running Stata analysis pipeline..."
-    "{{ stata_cmd }}" {{ stata_options }} {{ stata_mode }} do "do_files/00_run.do"
-    @echo "Pipeline running. Check the log file: 00_run.log"
+    "{{ stata_cmd }}" {{ stata_options }} {{ stata_mode }} do "scripts/run.do"
+    @echo "Pipeline running. Check the log file: run.log"
+
+# Run the cleaning pipeline only (raw -> clean, one topic module at a time)
+# Optionally pass a single round: just stata-clean-data baseline
+[windows]
+stata-clean-data round="":
+    @echo "Running cleaning pipeline {{ round }}..."
+    @& "{{ stata_cmd }}" {{ stata_options }} {{ stata_mode }} do "scripts/run.do" "00_cleaning/00_master_cleaning" "{{ round }}"
+
+[unix]
+stata-clean-data round="":
+    @echo "Running cleaning pipeline {{ round }}..."
+    "{{ stata_cmd }}" {{ stata_options }} {{ stata_mode }} do "scripts/run.do" "00_cleaning/00_master_cleaning" "{{ round }}"
+
+# Run the construct pipeline only (clean rounds -> panel -> analysis data)
+[windows]
+stata-construct:
+    @echo "Running construct pipeline..."
+    @& "{{ stata_cmd }}" {{ stata_options }} {{ stata_mode }} do "scripts/run.do" "01_construct/00_master_construct"
+
+[unix]
+stata-construct:
+    @echo "Running construct pipeline..."
+    "{{ stata_cmd }}" {{ stata_options }} {{ stata_mode }} do "scripts/run.do" "01_construct/00_master_construct"
+
+# Run the analysis pipeline only (analysis data -> tables and figures)
+[windows]
+stata-analyse:
+    @echo "Running analysis pipeline..."
+    @& "{{ stata_cmd }}" {{ stata_options }} {{ stata_mode }} do "scripts/run.do" "02_analysis/00_master_analysis"
+
+[unix]
+stata-analyse:
+    @echo "Running analysis pipeline..."
+    "{{ stata_cmd }}" {{ stata_options }} {{ stata_mode }} do "scripts/run.do" "02_analysis/00_master_analysis"
 
 # Run one-time project setup (install setroot and packages)
 [windows]
@@ -110,19 +147,19 @@ stata-setup: venv
 
 # Run a specific analysis script via the runner pattern
 
-# Usage: just stata-script 01_data_cleaning
+# Usage: just stata-script 00_cleaning/01_baseline/03_income
 [windows]
 stata-script script:
     @echo "Running script: {{ script }}"
-    @& "{{ stata_cmd }}" {{ stata_options }} {{ stata_mode }} do "do_files/00_run.do" "{{ script }}"
+    @$env:IPA_QUIET='1'; & "{{ stata_cmd }}" {{ stata_options }} {{ stata_mode }} do "scripts/run.do" "{{ script }}"
 
 # Run a specific analysis script via the runner pattern
 
-# Usage: just stata-script 01_data_cleaning
+# Usage: just stata-script 00_cleaning/01_baseline/03_income
 [unix]
 stata-script script:
     @echo "Running script: {{ script }}"
-    "{{ stata_cmd }}" {{ stata_options }} {{ stata_mode }} do "do_files/00_run.do" "{{ script }}"
+    IPA_QUIET=1 "{{ stata_cmd }}" {{ stata_options }} {{ stata_mode }} do "scripts/run.do" "{{ script }}"
 
 # ==============================================================================
 # SETUP & INSTALLATION
@@ -230,43 +267,51 @@ fmt-md f:
 fmt-check-markdown:
     markdownlint-cli2 --config {{ justfile_directory() }}/.markdownlint.yaml "**/*.{md,qmd}" "#.venv"
 
-# Lint Stata code with stata_linter
+# Lint every project do-file against the DIME Stata Style Guide.
+# The work is done by .config/stata/lint_project.do, which lists the folders
+# to check (`lint' does not recurse into subfolders) and points Stata at the
+# project's Python environment, which is where pandas and openpyxl live.
+# Lint Stata code (all pipeline folders)
 [windows]
 lint-stata:
     @echo "Linting Stata do-files..."
-    @& "{{ stata_cmd }}" {{ stata_options }} {{ stata_mode }} "stata_linter, path(do_files) excel(logs/stata_linter_report.xlsx) replace"
-    @echo "Stata linting report saved to: logs/stata_linter_report.xlsx"
+    @$env:IPA_QUIET='1'; Start-Process -FilePath "{{ stata_cmd }}" -ArgumentList '{{ stata_mode }}', 'do', '.config/stata/lint_project.do' -Wait -NoNewWindow
+    @echo "Stata linting reports saved to: logs/lint_*.xlsx"
 
-# Lint Stata code with stata_linter
+# Lint every project do-file against the DIME Stata Style Guide.
+# See the comment on the Windows recipe above.
+# Lint Stata code (all pipeline folders)
 [unix]
 lint-stata:
     @echo "Linting Stata do-files..."
-    @"{{ stata_cmd }}" {{ stata_options }} {{ stata_mode }} "stata_linter, path(do_files) excel(logs/stata_linter_report.xlsx) replace"
-    @echo "Stata linting report saved to: logs/stata_linter_report.xlsx"
+    @IPA_QUIET=1 "{{ stata_cmd }}" {{ stata_options }} {{ stata_mode }} do ".config/stata/lint_project.do"
+    @echo "Stata linting reports saved to: logs/lint_*.xlsx"
 
 # Lint specific Stata file
 [windows]
 lint-stata-file f:
     @echo "Linting Stata file: {{ f }}"
-    @& "{{ stata_cmd }}" {{ stata_options }} {{ stata_mode }} "stata_linter, path({{ f }}) excel(logs/stata_linter_{{ file_stem(f) }}.xlsx) replace"
+    @$env:IPA_QUIET='1'; Start-Process -FilePath "{{ stata_cmd }}" -ArgumentList '{{ stata_mode }}', 'do', '.config/stata/lint_project.do', '{{ f }}' -Wait -NoNewWindow
 
 # Lint specific Stata file
 [unix]
 lint-stata-file f:
     @echo "Linting Stata file: {{ f }}"
-    @"{{ stata_cmd }}" {{ stata_options }} {{ stata_mode }} "stata_linter, path({{ f }}) excel(logs/stata_linter_{{ file_stem(f) }}.xlsx) replace"
+    @IPA_QUIET=1 "{{ stata_cmd }}" {{ stata_options }} {{ stata_mode }} do ".config/stata/lint_project.do" "{{ f }}"
 
-# Check if stata_linter is installed and provide installation instructions
+# Check if the Stata linter is installed and provide installation instructions
 [windows]
 stata-check-linter:
-    @echo "Checking for stata_linter installation..."
-    @& "{{ stata_cmd }}" {{ stata_options }} {{ stata_mode }} "capture which stata_linter; if _rc != 0 { di as error `\"stata_linter not installed`\"; di `\"Install with: just stata-install-packages`\" } else { di as result `\"stata_linter is installed and ready to use!`\" }"
+    @echo "Checking for the Stata linter (lint, from repkit)..."
+    @$env:IPA_QUIET='1'; Start-Process -FilePath "{{ stata_cmd }}" -ArgumentList '{{ stata_mode }}', 'do', '.config/stata/check_linter.do' -Wait -NoNewWindow
+    @Get-Content check_linter.log | Where-Object { $_ -notmatch '^(\.|>|\s*\d+\.)' }
 
-# Check if stata_linter is installed and provide installation instructions
+# Check if the Stata linter is installed and provide installation instructions
 [unix]
 stata-check-linter:
-    @echo "Checking for stata_linter installation..."
-    @"{{ stata_cmd }}" {{ stata_options }} {{ stata_mode }} "capture which stata_linter; if _rc != 0 { di as error \"stata_linter not installed\"; di \"Install with: just stata-install-packages\" } else { di as result \"stata_linter is installed and ready to use!\" }"
+    @echo "Checking for the Stata linter (lint, from repkit)..."
+    @IPA_QUIET=1 "{{ stata_cmd }}" {{ stata_options }} {{ stata_mode }} do ".config/stata/check_linter.do"
+    @grep -vE '^(\.|>|[[:space:]]*[0-9]+\.)' check_linter.log
 
 fmt-all: lint-py fmt-python fmt-markdown lint-stata
 
@@ -299,11 +344,19 @@ data-info:
     uv run scons data
     @echo "Analysis data created. Check logs/ for data cleaning logs."
 
-# Run data quality checks
+# Run data quality checks (runs the cleaning pipeline)
+[windows]
 data-check:
     @echo "Running data quality checks..."
-    @{{ stata_cmd }} {{ stata_options }} {{ stata_mode }} do "do_files/01_data_cleaning.do"
-    @echo "Check logs/01_data_cleaning.log for results"
+    @& "{{ stata_cmd }}" {{ stata_options }} {{ stata_mode }} do "scripts/run.do" "00_cleaning/00_master_cleaning"
+    @echo "Check logs/cleaning_<round>.log for results"
+
+# Run data quality checks (runs the cleaning pipeline)
+[unix]
+data-check:
+    @echo "Running data quality checks..."
+    "{{ stata_cmd }}" {{ stata_options }} {{ stata_mode }} do "scripts/run.do" "00_cleaning/00_master_cleaning"
+    @echo "Check logs/cleaning_<round>.log for results"
 
 # Generate only tables (no figures)
 stata-tables:
@@ -333,8 +386,11 @@ help:
     @echo "just system-info          - Display system information"
     @echo ""
     @echo "=== STATA ANALYSIS ==="
-    @echo "just stata-run            - Run full analysis pipeline"
-    @echo "just stata-script <name>  - Run single script (e.g., 01_data_cleaning)"
+    @echo "just stata-run            - Run the full project (all three pipelines)"
+    @echo "just stata-clean-data     - Cleaning pipeline only (raw -> clean, per round)"
+    @echo "just stata-construct      - Construct pipeline only (clean -> analysis data)"
+    @echo "just stata-analyse        - Analysis pipeline only (tables and figures)"
+    @echo "just stata-script <path>  - Run one file, e.g. 00_cleaning/01_baseline/03_income"
     @echo "just stata-do <file>      - Run any do-file directly"
     @echo ""
     @echo "=== ADVANCED (scons) ==="

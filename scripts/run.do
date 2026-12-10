@@ -15,6 +15,10 @@ Usage:
                    just stata-script 00_cleaning/01_baseline/03_income
                    (path relative to scripts/, no .do extension)
 
+                   A second argument is passed on to that file, so a master
+                   that takes one still works through the runner:
+                   do "scripts/run.do" "00_cleaning/00_master_cleaning" baseline
+
   Setup only:      do "scripts/run.do" setup
                    (same as running setup.do, then globals.do, by hand)
                    Sets up Stata, defines every global path and loads the
@@ -42,10 +46,14 @@ version 17
                     SINGLE FILE MODE
 ==============================================================================*/
 
-// Read the argument BEFORE setting up, so that single-file mode can ask for
+// Read the arguments BEFORE setting up, so that single-file mode can ask for
 // quiet setup. Running one file should print that file's output, not a page
 // of banners first.
-args script_to_run
+//
+// script_arg is whatever the file being run takes as its own argument: a round
+// name for the cleaning master, "noappend" for the construct master. Empty for
+// a file that takes none.
+args script_to_run script_arg
 
 if "`script_to_run'" != "" {
     global ipa_quiet "1"
@@ -93,7 +101,7 @@ if "`script_to_run'" != "" {
     di as text "RUNNING: `script_to_run'.do"
     di as text "{hline 70}" _n
 
-    do "${scripts}/`script_to_run'.do"
+    do "${scripts}/`script_to_run'.do" "`script_arg'"
 
     di as text _n "{hline 70}"
     di as text "FINISHED: `script_to_run'.do"
