@@ -29,7 +29,7 @@ dev = [
     "codespell>=2.4.1",
     "pre-commit>=4.5.1",
     "pytest>=8.3.0",
-    "ruff>=0.16.3",
+    "ruff>=0.17.6",
 ]
 
 [tool.pytest.ini_options]
