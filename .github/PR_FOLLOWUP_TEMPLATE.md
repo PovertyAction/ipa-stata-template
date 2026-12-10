@@ -9,16 +9,18 @@ Never paste survey data, respondent names, IDs, phone numbers, or GPS coordinate
 ## PR Follow-up
 
 - Tested commit: <!-- short SHA from the PR's Commits tab -->
-- Environment: <!-- Stata version and edition, operating system, data used (sample | synthetic | project) --> <!-- lang: stata -->
+- Environment:
+  <!-- Stata version and edition, operating system, data used (sample | synthetic | project) -->
+  <!-- lang: stata -->
 
 ### Changes Reviewed
 
 <!-- For: reviewers. One row per step in the PR's "How to Test" section. Result: ✅ worked | ❌ failed | ⏭ not run. -->
 
-| Step | Result | Notes |
-| :-- | :-- | :-- |
-| 1 | | |
-| 2 | | |
+  | Step | Result | Notes |
+  | :--- | :----- | :---- |
+  | 1    |        |       |
+  | 2    |        |       |
 
 ### Failures
 

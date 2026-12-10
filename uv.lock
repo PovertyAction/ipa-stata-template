@@ -823,6 +823,7 @@ dependencies = [
 [package.dev-dependencies]
 dev = [
     { name = "codespell" },
+    { name = "panache-cli" },
     { name = "pre-commit" },
     { name = "pytest" },
     { name = "ruff" },
@@ -851,6 +852,7 @@ requires-dist = [
 [package.metadata.requires-dev]
 dev = [
     { name = "codespell", specifier = ">=2.4.1" },
+    { name = "panache-cli", specifier = ">=3.20.0" },
     { name = "pre-commit", specifier = ">=4.5.1" },
     { name = "pytest", specifier = ">=8.3.0" },
     { name = "ruff", specifier = ">=0.17.6" },
@@ -1935,6 +1937,22 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/c3/75/ffb1dc0ed12352139fb4ca0e3fde4325a23e3d0f3f40efe89717bc4f557b/packaging-26.4.tar.gz", hash = "sha256:c4b671c41ddb9bf26e543c37723610d28fb6bf7affc4da17cf048d419d2c062a", size = 355877, upload-time = "2026-11-23T21:44:11.152Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/ba/7b/5504f91c9c2733f693d7759e50ede5d27119d4da7e5836c46d3b5ff81d56/packaging-26.4-py3-none-any.whl", hash = "sha256:81383611a09c1bc0b08b76e0fd5829d7c6824c65b27a6aee339da133f4233ea2", size = 140049, upload-time = "2026-11-23T21:44:09.531Z" },
+]
+
+[[package]]
+name = "panache-cli"
+version = "3.20.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/99/1f/6b7211edb67d1f41cf5261617c113bc6f221e3daa2437a4bda6b52e322f0/panache_cli-3.20.0.tar.gz", hash = "sha256:57a435386c707aec7e51c4d7d10bbcf2e0da0da54edd4885fb21f1fded422cd5", size = 1649921, upload-time = "2026-11-26T08:26:34.648Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/6f/c9/ae05ea4ad039ddc3533ae8cd727ca97cd5b4986825398b76d758e32e92a1/panache_cli-3.20.0-py3-none-macosx_10_12_x86_64.whl", hash = "sha256:66bdeaccf778c6e32e384338459ba673edd9f704658d364da2a00a4bca14423c", size = 8688732, upload-time = "2026-11-26T08:26:18.257Z" },
+    { url = "https://files.pythonhosted.org/packages/ba/75/6c9199574bceadfb64aee98be31748e7d939aa8ae895162d79bf3d764547/panache_cli-3.20.0-py3-none-macosx_11_0_arm64.whl", hash = "sha256:4ed937fe6fe3a20cdfc30cdfb3670499ffa320662f12777fc9a264b5e7d6bfd7", size = 8242759, upload-time = "2026-11-26T08:26:20.411Z" },
+    { url = "https://files.pythonhosted.org/packages/3f/81/3ef5b3b06570b87bf85b85c40beac8dc661a0b8d60109b5e3b828efb59bb/panache_cli-3.20.0-py3-none-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:be85d77387e63799941e47498468d0b25f258fca33abc81f09d995b82b76ac51", size = 8449124, upload-time = "2026-11-26T08:26:22.285Z" },
+    { url = "https://files.pythonhosted.org/packages/12/4d/77e6d070239b9871e2ee725de5d8f8a20175fd7225e323a22e62e771c6ec/panache_cli-3.20.0-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:aec573cf20753219faed43367545806fa37ca9bac0d92e7be1ec10a594a59bd3", size = 8956711, upload-time = "2026-11-26T08:26:24.632Z" },
+    { url = "https://files.pythonhosted.org/packages/e7/99/df7ddedef536d0cf362e03ea2517a6895e7513cdb55cc90df3979468a8db/panache_cli-3.20.0-py3-none-musllinux_1_2_aarch64.whl", hash = "sha256:77bdc65553608170f21a7f4dcded8cd3abb34b7485f3358f62befb8a259d5838", size = 8373698, upload-time = "2026-11-26T08:26:26.77Z" },
+    { url = "https://files.pythonhosted.org/packages/98/94/cc3487b33f59553f3e4f9c9e046ac1a87350fe2b6dfa11f029078f15c15f/panache_cli-3.20.0-py3-none-musllinux_1_2_x86_64.whl", hash = "sha256:d427b5eaa2ab6f98b687d3396bcab184f4f31a541abde1fbffc5435137d81914", size = 9169862, upload-time = "2026-11-26T08:26:28.65Z" },
+    { url = "https://files.pythonhosted.org/packages/15/11/0dc312a3aef1282f86501455e69b8248962f481e9e5a73a53e103ff47a7c/panache_cli-3.20.0-py3-none-win_amd64.whl", hash = "sha256:574103cfb18f55a72e8ef1838dfd5cfabf2c0ea698884ed2a8f6049d2835c18f", size = 9213087, upload-time = "2026-11-26T08:26:30.687Z" },
+    { url = "https://files.pythonhosted.org/packages/95/80/8f529dbef7808e4bd51a962672b85b3f07221bb9b7806ff01950b7233bcc/panache_cli-3.20.0-py3-none-win_arm64.whl", hash = "sha256:a23fbe1fbccd936375d400219d2e5e4c4122496a09327a46250ae2caac74f932", size = 8511643, upload-time = "2026-11-26T08:26:32.655Z" },
 ]
 
 [[package]]

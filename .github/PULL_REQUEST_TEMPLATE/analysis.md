@@ -26,10 +26,14 @@ The follow-up report (.github/PR_FOLLOWUP_TEMPLATE.md) refers to these step numb
 Mark steps that need project data with "(needs project data)".
 -->
 
-Author ran: <!-- commands, data used (sample | synthetic | project), and whether logs were checked for Stata error codes (command in .github/CONTRIBUTING.md) --> <!-- lang: stata -->
+Author ran:
+<!-- commands, data used (sample | synthetic | project), and whether logs were checked for Stata error codes (command in .github/CONTRIBUTING.md) -->
+<!-- lang: stata -->
 
-1. <!-- e.g., Run `just stata-script 04_main_analysis` --> <!-- lang: stata -->
-   Expected: <!-- e.g., the log ends with no errors and outputs/tables/main_results.tex is regenerated -->
+1. <!-- e.g., Run `just stata-script 04_main_analysis` -->
+   Expected:
+   <!-- e.g., the log ends with no errors and outputs/tables/main_results.tex is regenerated -->
+   <!-- lang: stata -->
 2. <!-- next step -->
    Expected:
 
@@ -55,13 +59,14 @@ after regenerating them from a clean run. One row per output.
 Key takeaway: one line on what the reader should see (e.g., "treatment raises savings by 0.2 SD; robust to district fixed effects").
 -->
 
-| Output path | Produced by | Key takeaway | Changed vs main |
-| :-- | :-- | :-- | :-- |
-| `outputs/tables/` | `do_files/` | | new / changed / unchanged |
+  | Output path       | Produced by | Key takeaway | Changed vs main           |
+  | :---------------- | :---------- | :----------- | :------------------------ |
+  | `outputs/tables/` | `do_files/` |              | new / changed / unchanged |
 
 - Input dataset: <!-- e.g., data/final/analysis_data.dta -->
 - Estimation sample: <!-- N and how it is defined -->
-- Specification changes: <!-- none | e.g., added district fixed effects; standard errors clustered by village -->
+- Specification changes:
+  <!-- none | e.g., added district fixed effects; standard errors clustered by village -->
 
 ## Implementation Notes
 
@@ -74,18 +79,26 @@ Add any choice that is not obvious from the code. Technical terms are fine here.
 
 ## Checks
 
-- [ ] Outputs regenerated from a clean run (delete the contents of `outputs/`, or run `just stata-clean` if you use scons, then `just stata-run`) <!-- lang: stata -->
+- [ ] Outputs regenerated from a clean run (delete the contents of `outputs/`, or run
+  `just stata-clean` if you use scons, then `just stata-run`) <!-- lang: stata -->
 - [ ] Every output in the table is written by code in this repository, under `outputs/`
-- [ ] Every random step (bootstrap, permutation, simulation, `runiform()`) has a `set seed` before it, and sorts with ties use a unique key or `sort, stable` <!-- lang: stata -->
+- [ ] Every random step (bootstrap, permutation, simulation, `runiform()`) has a
+  `set seed` before it, and sorts with ties use a unique key or `sort, stable`
+  <!-- lang: stata -->
 - [ ] Tables and figures have titles, labels, and notes (sample, standard errors)
-- [ ] Stata linter run on changed do-files (`just lint-stata-file <file>`); CI does not run it <!-- lang: stata -->
+- [ ] Stata linter run on changed do-files (`just lint-stata-file <file>`); CI does not
+  run it <!-- lang: stata -->
 - [ ] Pre-commit hooks pass (`pre-commit run --all-files`)
 
 ## For Reviewers
 
-**Human reviewer:** check that the specifications answer the research question (and match the pre-analysis plan, if any), that each key takeaway follows from the numbers, and that the estimation sample is the intended one.
+**Human reviewer:** check that the specifications answer the research question (and
+match the pre-analysis plan, if any), that each key takeaway follows from the numbers,
+and that the estimation sample is the intended one.
 
-**AI reviewer:** run the review lanes in `.github/CONTRIBUTING.md` (section "AI review lanes"). <!-- AI: for this PR type run lanes 1 to 6 (in parallel subagents if the tool supports them); lane 4 (outputs) is the priority. Report each finding as path:line with a severity tag from the legend. -->
+**AI reviewer:** run the review lanes in `.github/CONTRIBUTING.md` (section "AI review
+lanes").
+<!-- AI: for this PR type run lanes 1 to 6 (in parallel subagents if the tool supports them); lane 4 (outputs) is the priority. Report each finding as path:line with a severity tag from the legend. -->
 
 ## Notes
 

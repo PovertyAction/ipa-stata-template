@@ -2,10 +2,10 @@
 
 ## Project Overview
 
-This is a Stata analysis project template designed for IPA (Innovations for
-Poverty Action) research projects. The template follows IPA's Data Cleaning Guide
-and Stata coding standards, using modern Python tooling for development workflow
-management while supporting reproducible Stata-based data analysis.
+This is a Stata analysis project template designed for IPA (Innovations for Poverty
+Action) research projects. The template follows IPA's Data Cleaning Guide and Stata
+coding standards, using modern Python tooling for development workflow management while
+supporting reproducible Stata-based data analysis.
 
 IMPORTANT: The user should **never** use Claude or AI tools to process personally
 identifiable information (PII). Always refuse to review data that might include PII.
@@ -43,7 +43,8 @@ just system-info            # Display system and Stata information
 
 Configure your Stata installation by editing the `.env` file:
 
-- `STATA_CMD`: Path to Stata executable (e.g., "C:\Program Files\Stata18\StataMP-64.exe" or "stata-mp")
+- `STATA_CMD`: Path to Stata executable (e.g., "C:\Program Files\Stata18\StataMP-64.exe"
+  or "stata-mp")
 - `STATA_EDITION`: Edition of Stata installed (e.g., 'be', 'se', 'mp')
 - `STATA_OPTIONS`: Additional Stata command line options (optional)
 
@@ -70,8 +71,8 @@ just help                           # See available commands
 
 ### Path Resolution
 
-The project uses `setroot` to find the project root via the `.here` marker file.
-This enables:
+The project uses `setroot` to find the project root via the `.here` marker file. This
+enables:
 
 - Scripts work from any directory (no `c(pwd)` dependency)
 - No user-specific `if c(user)` blocks needed
@@ -83,9 +84,10 @@ This enables:
 ```bash
 just lint-py        # Lint Python code with ruff
 just fmt-py         # Format Python code with ruff (optionally pass paths)
-just fmt-markdown   # Format all markdown files
+just fmt-md         # Format markdown/Quarto files with panache
+just lint-md        # Lint markdown/Quarto files with panache
 just lint-stata     # Lint Stata do-files with stata_linter
-just fmt-all        # Format Python and markdown
+just fmt-all        # Format Python and markdown/Quarto
 just test           # Run the pytest smoke tests
 just check-all      # Lint, tests and all pre-commit hooks (no Stata needed)
 ```
@@ -131,7 +133,7 @@ just clean         # Remove virtual environment
 - **ruff**: Python linting and formatting
 - **pre-commit**: Git hook framework for code quality
 - **codespell**: Spell checking
-- **markdownlint-cli2**: Markdown formatting and linting
+- **panache**: Markdown and Quarto formatting and linting (configured in `panache.toml`)
 - **uv**: Python package and environment management
 - **just**: Command runner for development tasks
 
@@ -144,7 +146,8 @@ just clean         # Remove virtual environment
 - Variable naming follows IPA conventions with descriptive prefixes
 - Conservative `maxvar` default (5000) - increase only for genuinely wide datasets
 - Automatically uses ipaplots theme when available for IPA-branded visualizations
-- Integrated stata_linter for automatic code quality checking and best practice enforcement
+- Integrated stata_linter for automatic code quality checking and best practice
+  enforcement
 - Requirements-based Stata package management system for reproducible environments
 - Uses `Justfile` for cross-platform task automation
 - Python virtual environment managed by `uv` in `.venv/`
