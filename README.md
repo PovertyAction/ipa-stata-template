@@ -53,7 +53,7 @@ Get started with just **Git** and **Stata** - no additional tools required.
 
 2. **Configure your Stata path**
 
-   Copy `.env-example` to `.env` and set your Stata executable path:
+   Copy `.env.example` to `.env` and set your Stata executable path:
 
    ```bash
    # Windows example
@@ -195,7 +195,7 @@ After setup, these globals are available in all scripts:
 > - `just` task runner for common commands
 > - `scons` for dependency tracking (rebuild only what changed)
 > - `nbstata` for running Stata interactively in VS Code
-> - Pre-commit hooks for automatic code quality checks
+> - Git hooks (prek) for automatic code quality checks
 
 ----------------------------------------------------------------------------------------
 
@@ -204,7 +204,7 @@ After setup, these globals are available in all scripts:
 ```text
 ├── README.md                           # Important information about the project. Keep this updated, provide additional documentation as needed in `/docs`.
 ├── .here                               # Project root marker (for setroot)
-├── .env                                # Stata configuration (gitignored) (copy from .env-example)
+├── .env                                # Stata configuration (gitignored) (copy from .env.example)
 ├── config.do.template                  # Template for user-specific data paths
 ├── config.do                           # User-specific data paths (gitignored) (copy from config.do.template)
 ├── .config/                            # Configuration files for packages and tools
@@ -288,7 +288,7 @@ just help                           # See available commands
 
 ### Option B: Full Development Environment
 
-For the complete setup including Python tools, nbstata, and pre-commit hooks:
+For the complete setup including Python tools, nbstata, and git hooks:
 
 ```bash
 just get-started
