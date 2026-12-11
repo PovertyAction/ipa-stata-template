@@ -57,7 +57,12 @@ estadd local desc "No controls"
 eststo r_robust: quietly regress `y' ${treatment} ${controls} ${fe}, robust
 estadd local desc "Robust SE"
 
-// (4) Median rather than mean effects, which are less sensitive to outliers
+// (4) Median rather than mean effects, which are less sensitive to outliers.
+//
+// Unlike columns 1-3 this changes more than one thing: qreg takes neither the
+// round fixed effects in ${fe} nor vce(cluster), so this column is a different
+// estimator WITHOUT fixed effects and WITHOUT clustered standard errors. Read
+// it as a check on outlier sensitivity, not as a like-for-like comparison.
 capture {
     eststo r_qreg: quietly qreg `y' ${treatment} ${controls}
     estadd local desc "Median"
@@ -72,7 +77,7 @@ esttab r_* using "${tables}/${tab_robustness}_specification.tex", ///
     scalars("desc Specification" "N Observations") ///
     title("Robustness: alternative specifications") ///
     nomtitles ///
-    note("Outcome: `y'. Each column changes one element of the main specification.")
+    note("Outcome: `y'. Columns 1-3 each change one element of the main specification. The Median column is a different estimator (qreg) and drops both the round fixed effects and the clustered standard errors, which it does not support.")
 
 di as result "Table exported: ${tables}/${tab_robustness}_specification.tex"
 

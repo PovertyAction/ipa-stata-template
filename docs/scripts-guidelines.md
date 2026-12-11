@@ -5,7 +5,7 @@
 ```text
 data/raw/<round>/survey.csv
   -> 00_cleaning   -> data/clean/<round>/clean_<round>.dta   (one file per round)
-  -> 01_construct  -> data/final/panel.dta -> data/final/analysis_data.dta
+  -> 01_construct  -> data/final/analysis_data.dta            (one analysis dataset)
   -> 02_analysis   -> outputs/tables/, outputs/figures/
 ```
 
@@ -101,9 +101,10 @@ why the empty `02_midline/` and `03_endline/` folders are harmless: they reserve
 survey order without activating anything, and are reported as skipped.
 
 **The one thing to watch:** because rounds are discovered from what is on disk, a
-missing raw export silently changes the run. That round drops out of `panel.dta`, and
-since balance is tested on the first *active* round, it can change which round that is.
-If a round seems to have vanished, check `data/raw/<round>/` before anything else.
+missing raw export silently changes the run. That round drops out of the analysis
+dataset, and since balance is tested on the first *active* round, it can change which
+round that is. If a round seems to have vanished, check `data/raw/<round>/` before
+anything else.
 
 Two places in analysis are round-aware on purpose, so don't "fix" them: `01_balance.do`
 keeps only the first round, because balance is a baseline property and testing it on

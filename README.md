@@ -226,7 +226,7 @@ After setup, these globals are available in all scripts:
 │   ├── raw/<round>/                    # Original, immutable data files, one folder per survey round
 │   ├── temp/<round>/                   # Raw data converted to .dta, so modules can pull single columns
 │   ├── clean/<round>/                  # One file per cleaning module, plus the merged clean_<round>.dta
-│   └── final/                          # panel.dta (rounds stacked) and analysis_data.dta
+│   └── final/                          # analysis_data.dta (rounds stacked, constructed)
 ├── scripts/                            # Stata do-files: three standalone pipelines
 │   ├── run.do                          # ENTRY POINT: chains the pipelines; also the single-file runner
 │   ├── setup.do                        # Session setup: finds the root, isolates the ado path
@@ -407,7 +407,7 @@ For interactive Stata execution in VS Code (similar to Ctrl+D workflow):
 1. Install the
    [vscode-stata](https://marketplace.visualstudio.com/items?itemName=kylebutts.vscode-stata)
    extension
-2. Test with demo files in `examples/demo/`
+2. Test with demo files in `scripts/demo/`
 3. Select the nbstata kernel at `.venv/Scripts/python.exe` (Windows) or
    `.venv/bin/python` (macOS/Linux)
 

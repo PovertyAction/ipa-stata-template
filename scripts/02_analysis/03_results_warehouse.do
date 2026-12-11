@@ -70,8 +70,6 @@ postfile WH ///
     double mean_control       ///
     double sd_control         ///
     double share_gt0_control  ///
-    str7   git_sha            ///
-    str20  build_time         ///
     using "`warehouse_tmp'", replace
 
 /*==============================================================================
@@ -160,8 +158,7 @@ foreach fam of global families {
             post WH ("`y'") (`"`ylab'"') ("`fam'") ("`s'") (`"`cmd'"') ("${treatment}") ///
                 (`b') (`se') (`t') (`p') (`lb') (`ub') ///
                 (`n_obs') (`n_clust') (`r2') ///
-                (`mean_control') (`sd_control') (`share_gt0') ///
-                ("`git_sha'") ("`build_time'")
+                (`mean_control') (`sd_control') (`share_gt0')
 
             local ++n_rows
             di as text "  stored: `y' / `s'   b = " %9.4f `b' "   p = " %6.4f `p'
@@ -206,13 +203,10 @@ label variable r2                "R-squared"
 label variable mean_control      "Control group mean"
 label variable sd_control        "Control group SD"
 label variable share_gt0_control "Control group share above zero"
-label variable git_sha           "Commit the estimates were built from"
-label variable build_time        "When the estimates were built"
 
 order outcome outcome_label outcome_family spec_id spec_cmd coef_term ///
       estimate stderr t_stat p_value ci_lb ci_ub ///
-      N N_clust r2 mean_control sd_control share_gt0_control ///
-      git_sha build_time
+      N N_clust r2 mean_control sd_control share_gt0_control
 
 sort outcome_family outcome spec_id
 
@@ -228,14 +222,13 @@ if _rc != 0 {
 
 // No compress on purpose: the dataset is a few dozen rows, and a stable,
 // documented set of storage types is worth more here than a few hundred bytes.
-label data "Results warehouse, built `build_time' (`git_sha')"
+label data "Results warehouse, built `c(current_date)'"
 save "${results}/${warehouse}.dta", replace
 
 di _n "{hline 70}"
 di as result "Saved: ${results}/${warehouse}.dta"
 di as text   "  Rows stored   : `n_rows'"
 di as text   "  Skipped       : `n_skipped'"
-di as text   "  Commit        : `git_sha'"
 di "{hline 70}"
 
 /*==============================================================================

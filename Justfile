@@ -112,7 +112,7 @@ stata-do dofile:
 [group("stata")]
 [windows]
 stata-run:
-    @Start-Process -FilePath "{{ stata_cmd }}" -ArgumentList '{{ stata_mode }}', 'do', 'scripts/run.do' -Wait -NoNewWindow -PassThru ; $log = Get-Content run.log -Tail 40 ; $log ; if ($p.ExitCode -ne 0) { exit $p.ExitCode } ; if ($log -match '^\s*r\(\d+\);') { exit 1 }
+    @$p = Start-Process -FilePath "{{ stata_cmd }}" -ArgumentList '{{ stata_mode }}', 'do', 'scripts/run.do' -Wait -NoNewWindow -PassThru ; $log = Get-Content logs/run.log -Tail 40 ; $log ; if ($log -match '^\s*r\(\d+\);') { exit 1 } ; if ($p.ExitCode -ne 0) { exit $p.ExitCode }
 
 # Run traditional Stata master do-file (the main way to run your analysis)
 [group("stata")]
@@ -120,7 +120,7 @@ stata-run:
 stata-run:
     @echo "Running Stata analysis pipeline..."
     "{{ stata_cmd }}" {{ stata_options }} {{ stata_mode }} do "scripts/run.do"
-    @echo "Pipeline running. Check the log file: run.log"
+    @echo "Pipeline finished. Check the log file: logs/run.log"
 
 
 # Run the cleaning pipeline only (raw -> clean, one topic module at a time)
@@ -408,9 +408,18 @@ data-info:
 
 # Run data quality checks
 [group("stata")]
+[windows]
 data-check:
     @echo "Running data quality checks..."
     @& "{{ stata_cmd }}" {{ stata_options }} {{ stata_mode }} do "scripts/run.do" "00_cleaning/00_master_cleaning"
+    @echo "Check logs/cleaning_<round>.log for results"
+
+# Run data quality checks
+[group("stata")]
+[unix]
+data-check:
+    @echo "Running data quality checks..."
+    "{{ stata_cmd }}" {{ stata_options }} {{ stata_mode }} do "scripts/run.do" "00_cleaning/00_master_cleaning"
     @echo "Check logs/cleaning_<round>.log for results"
 
 # Generate only tables (no figures)

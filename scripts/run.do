@@ -51,8 +51,8 @@ version 17
 // of banners first.
 //
 // script_arg is whatever the file being run takes as its own argument: a round
-// name for the cleaning master, "noappend" for the construct master. Empty for
-// a file that takes none.
+// name for the cleaning master and its modules. Empty for a file that takes
+// none, which includes the construct and analysis masters.
 args script_to_run script_arg
 
 if "`script_to_run'" != "" {

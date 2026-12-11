@@ -7,9 +7,12 @@ Purpose:     Stack every round's clean dataset into one panel, then build the
              construction live in the same file so the two cannot drift apart.
 
 Inputs:      ${data_clean}/<round>/clean_<round>.dta   (every round)
-Outputs:     ${data_final}/panel.dta   (appended and constructed)
-             The data is also left in memory for 00_master_construct.do, which
-             saves it as analysis_data.dta.
+Outputs:     ${data_final}/analysis_data.dta
+
+             This is the construct stage's ONE output: the rounds stacked and
+             the analysis variables built, in a single dataset. There is no
+             separate intermediate panel file to keep in step with it.
+             The data is also left in memory for anything run after this.
 
 Why this matters:
   Variables are constructed AFTER this append, never before. If an index or an
@@ -80,9 +83,28 @@ foreach r of local rest {
 
 label variable round "Survey round"
 
-// A numeric round is what xt- commands and fixed effects need
-encode round, generate(round_num)
+// A numeric round is what xt- commands and fixed effects need.
+//
+// Deliberately NOT encode: encode numbers the values alphabetically, so
+// baseline/midline/endline would come out baseline=1, endline=2, midline=3.
+// Round fixed effects (${fe} is i.round_num), xtset, and every lag and lead
+// would then use the wrong time order, silently. Number the rounds by their
+// position in ${rounds} instead, which globals.do builds in folder order --
+// that is what the NN_ prefix on each round folder is for.
+capture label drop roundlbl
+generate byte round_num = .
+local k 0
+foreach r of global rounds {
+    local ++k
+    quietly replace round_num = `k' if round == "`r'"
+    label define roundlbl `k' "`r'", add
+}
+label values round_num roundlbl
 label variable round_num "Survey round (numeric)"
+
+// Every observation must belong to a known round. A failure here means a round
+// was appended that globals.do did not discover.
+assert !missing(round_num)
 
 /*==============================================================================
                             TRANSFORMATIONS
@@ -197,8 +219,13 @@ if `n_rounds' > 1 {
 }
 
 sort ${id} round_num
+
+// Record a signature of the key, so a later run that silently changes the unit
+// of observation is caught rather than quietly producing different results.
+verify_keys ${id} round_num, signame("analysis_data")
+
 compress
-label data "Panel: all rounds appended, analysis variables constructed"
+label data "Analysis panel, constructed `c(current_date)'"
 save "${data_final}/analysis_data.dta", replace
 
 di as result "Saved: ${data_final}/analysis_data.dta"
