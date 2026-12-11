@@ -41,10 +41,12 @@ repos:
     hooks:
       - id: zizmor
 
-  - repo: https://github.com/fastai/nbdev
-    rev: 3.3.38
+  # nbstripout over nbdev-clean: nbdev >=3.3.37 pulls a Rust-only dependency
+  # (fastpylight) with no Windows wheel, which blocked Windows commits (#111).
+  - repo: https://github.com/kynan/nbstripout
+    rev: 0.9.2
     hooks:
-      - id: nbdev-clean
+      - id: nbstripout
 
   - repo: https://github.com/astral-sh/ruff-pre-commit
     rev: v0.17.6
