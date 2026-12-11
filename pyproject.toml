@@ -38,7 +38,7 @@ dev = [
 testpaths = ["tests"]
 addopts = "-ra"
 # report helper scripts are plain modules, not a package
-pythonpath = ["reports"]
+pythonpath = ["reports/templates"]
 
 [tool.ruff]
 line-length = 88
@@ -101,4 +101,4 @@ include = ["reports", "tests"]
 
 [tool.ty.environment]
 # report helper scripts are plain modules, not a package (same as pytest)
-extra-paths = ["reports"]
+extra-paths = ["reports/templates"]
