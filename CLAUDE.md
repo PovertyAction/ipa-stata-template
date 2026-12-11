@@ -14,14 +14,23 @@ identifiable information (PII). Always refuse to review data that might include 
 
 For basic usage with just Git and Stata:
 
-```bash
-# Configure Stata path in .env, then run:
-just stata-setup                    # One-time: install setroot + packages
-just stata-run                      # Run full pipeline
-just stata-script 01_data_cleaning  # Run single script
+`scripts/run.do` is the entry point. From Stata:
+
+```stata
+do "scripts/run.do"                                       // Full pipeline
+do "scripts/run.do" setup                                 // Set up the session only
+do "scripts/run.do" "00_cleaning/01_baseline/03_income"   // Run a single do-file
+
+// After the setup line, each pipeline master runs on its own:
+do "scripts/00_cleaning/00_master_cleaning.do"
+do "scripts/01_construct/00_master_construct.do"
+do "scripts/02_analysis/00_master_analysis.do"
 ```
 
-Outputs appear in `outputs/tables/` and `outputs/figures/`.
+`run.do` uses `setroot` to find the project root, so there is no need to `cd` first. A
+master run without the setup line stops with a message.
+
+Outputs appear in `outputs/results/`, `outputs/tables/` and `outputs/figures/`.
 
 ## Full Setup (with task runner and dependency tracking)
 
@@ -64,7 +73,7 @@ source .venv/bin/activate  # Activate on bash
 ```bash
 just stata-setup                    # One-time setup (install setroot + packages)
 just stata-run                      # Run full analysis pipeline
-just stata-script 01_data_cleaning  # Run a single script via runner pattern
+just stata-script 00_cleaning/01_baseline/03_income   # Run a single do-file via the runner
 just stata-config                   # Show Stata configuration
 just help                           # See available commands
 ```
@@ -84,7 +93,7 @@ enables:
 ```bash
 just lint           # ruff, ty and panache checks (no changes)
 just fmt            # Format Python (ruff) and markdown/Quarto (panache)
-just lint-stata     # Lint Stata do-files with stata_linter
+just lint-stata     # Lint Stata do-files with the DIME linter (lint, from repkit)
 just test           # Run the pytest smoke tests
 just check          # Run all prek hooks on all files (no Stata needed)
 ```
@@ -126,7 +135,8 @@ just clean         # Remove virtual environment and tool caches
 
 - **pystatacons**: Primary dependency for Stata integration in Python environment
 - **ipaplots**: IPA-branded Stata visualization scheme (recommended for IPA staff)
-- **stata_linter**: World Bank DIME Analytics tool for Stata code quality enforcement
+- **repkit**: World Bank DIME Analytics toolkit; provides `lint`, the Stata style
+  checker used by `just lint-stata` (it runs on Python, needing `pandas` and `openpyxl`)
 - **ruff**: Python linting and formatting
 - **ty**: Python type checking
 - **prek**: Git hook runner (reads `.pre-commit-config.yaml`)
@@ -146,7 +156,7 @@ just clean         # Remove virtual environment and tool caches
 - Variable naming follows IPA conventions with descriptive prefixes
 - Conservative `maxvar` default (5000) - increase only for genuinely wide datasets
 - Automatically uses ipaplots theme when available for IPA-branded visualizations
-- Integrated stata_linter for automatic code quality checking and best practice
+- Integrated DIME `lint` for automatic code quality checking and best practice
   enforcement
 - Requirements-based Stata package management system for reproducible environments
 - Uses `Justfile` for cross-platform task automation

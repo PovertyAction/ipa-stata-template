@@ -33,7 +33,7 @@ execute:
   message: false
   cache: false
 
-bibliography: reports/references.bib
+bibliography: reports/templates/references.bib
 
 knitr:
   opts_chunk:

@@ -79,27 +79,34 @@ Get started with just **Git** and **Stata** - no additional tools required.
 
 4. **Run the analysis pipeline**
 
-   ```bash
-   # Full pipeline
-   just stata-run
+   Open Stata and run `scripts/run.do`. It is the entry point for everything: it finds
+   the project root, sets up the session, and then runs the pipelines.
 
-   # Or run a single script
-   just stata-script 01_data_cleaning
+   ```stata
+   // Full pipeline: cleaning, then construct, then analysis
+   do "scripts/run.do"
 
-   # Or open Stata and run directly
-   # IMPORTANT: First change to the project directory in Stata:
-   cd ~/code/ipa-stata-template
-   do do_files/00_run.do
-   do do_files/00_run.do "01_data_cleaning"  // single script
+   // Or set up the session only, then pick what to run
+   do "scripts/run.do" setup
+   do "scripts/00_cleaning/00_master_cleaning.do"     // cleaning only
+   do "scripts/01_construct/00_master_construct.do"   // construct only
+   do "scripts/02_analysis/00_master_analysis.do"     // analysis only
+
+   // Or run a single do-file (path relative to scripts/, without .do)
+   do "scripts/run.do" "00_cleaning/01_baseline/03_income"
    ```
 
    > [!TIP]
-   > If you get a "Root folder of project not found" error, make sure you've changed to
-   > the project directory in Stata using `cd ~/code/ipa-stata-template` before running
-   > the do-file.
+   > You do not need to `cd` first. `run.do` uses `setroot` to walk up from wherever
+   > Stata is running until it finds the `.here` marker, then moves there. Starting
+   > Stata anywhere inside the project folder is enough.
+   >
+   > Run `do "scripts/run.do" setup` once per Stata session before calling a pipeline
+   > master on its own. The masters stop with a message if you forget.
 
 5. **Check outputs**
 
+   - Results warehouse: `outputs/results/results_warehouse.dta`
    - Tables: `outputs/tables/`
    - Figures: `outputs/figures/`
    - Logs: `logs/`
@@ -211,23 +218,46 @@ After setup, these globals are available in all scripts:
 │   ├── quarto/                         # Config for Quarto formatting Quarto Markdown documents
 │   └── stata/                          # Stata package requirements
 │       ├── install_packages.do         # Script to install required Stata packages
-│       └── stata_requirements.txt      # List of required Stata packages
+│       ├── stata_requirements.txt      # List of required Stata packages
+│       ├── lint_project.do             # Runs the style linter over every do-file folder
+│       └── check_linter.do             # Checks the linter is ready to run
 ├── setup.do                            # One-time setup script
 ├── data/                               # Data files (DO NOT COMMIT SENSITIVE DATA OR LARGE FILES TO GIT/GITHUB)
-│   ├── raw/                            # Original, immutable data files
-│   ├── clean/                          # Cleaned data (intermediate)
-│   └── final/                          # Analysis-ready datasets
-├── do_files/                           # Stata do-files (files here are illustrative; actual do-files may vary)
-│   ├── 00_run.do                       # Master do-file (controls pipeline + runner)
-│   ├── 01_data_cleaning.do
-│   ├── 02_data_preparation.do
-│   ├── 03_descriptive_analysis.do
-│   ├── 04_main_analysis.do
-│   ├── 05_robustness_checks.do
-│   ├── 06_generate_figures.do
-│   └── functions.do                # Reusable helper functions
+│   ├── raw/<round>/                    # Original, immutable data files, one folder per survey round
+│   ├── temp/<round>/                   # Raw data converted to .dta, so modules can pull single columns
+│   ├── clean/<round>/                  # One file per cleaning module, plus the merged clean_<round>.dta
+│   └── final/                          # analysis_data.dta (rounds stacked, constructed)
+├── scripts/                            # Stata do-files: three standalone pipelines
+│   ├── run.do                          # ENTRY POINT: chains the pipelines; also the single-file runner
+│   ├── setup.do                        # Session setup: finds the root, isolates the ado path
+│   ├── globals.do                      # Paths, ID, seed; reads which rounds exist  <- EDIT THIS
+│   ├── functions.do                    # Reusable helper programs
+│   ├── 00_cleaning/                    # PIPELINE 1: raw data -> clean_<round>.dta
+│   │   ├── 00_master_cleaning.do       # Runs the cleaning pipeline, round by round
+│   │   └── 01_baseline/                # One folder per survey round, named NN_<round>
+│   │       ├── 01_import_raw.do        # CSV -> .dta, once per round
+│   │       ├── 02_demographics.do      # One do-file per survey topic
+│   │       ├── 03_income.do
+│   │       ├── 04_education.do
+│   │       ├── 05_treatment.do         # Treatment assignment
+│   │       └── 99_merge_modules.do     # Merges the modules 1:1 into clean_<round>.dta
+│   ├── 01_construct/                   # PIPELINE 2: clean data -> analysis_data.dta
+│   │   ├── 00_master_construct.do      # Runs the construct pipeline
+│   │   └── 01_construct_panel.do       # Stacks the rounds, then builds analysis variables
+│   ├── 02_analysis/                    # PIPELINE 3: analysis_data.dta -> warehouse -> tables, figures
+│   │   ├── 00_master_analysis.do       # Runs the analysis pipeline
+│   │   ├── _specs.do                   # The specification: controls, FE, clustering, outcome families
+│   │   ├── 01_balance.do               # Balance table
+│   │   ├── 02_descriptives.do          # Summary statistics
+│   │   ├── 03_results_warehouse.do     # Estimates every pre-specified regression into one dataset
+│   │   ├── 04_tables_main.do           # Main tables, built from the warehouse
+│   │   ├── 05_figures.do               # Figures
+│   │   └── 06_robustness.do            # Robustness checks
+│   └── demo/                           # nbstata demo files, not part of the pipeline
+├── examples/                           # Teaching examples, not part of the pipeline
 ├── ado/                                # Local Stata packages (for reproducibility)
 ├── outputs/
+│   ├── results/                        # results_warehouse.dta: every estimate, one row each
 │   ├── figures/                        # Figures (.pdf, .png files)
 │   └── tables/                         # Regression tables (.tex, .md files)
 ├── logs/                               # Log files from Stata runs (should be gitignored)
@@ -235,22 +265,82 @@ After setup, these globals are available in all scripts:
 └── docs/                               # Project documentation
 ```
 
-### Understanding `00_run.do`
+### Understanding `run.do`
 
-The master do-file orchestrates your entire analysis pipeline. It uses control switches
-to run specific sections:
+`run.do` chains the three pipelines. Each has a switch, so you can skip the stages you
+are not working on:
 
 ```stata
 // Change to 0 to skip during development
-local data_cleaning         = 1
-local data_preparation      = 1
-local descriptive_analysis  = 1
-local main_analysis         = 1
-local robustness_checks     = 1
-local generate_figures      = 1
+local run_cleaning  = 1
+local run_construct = 1
+local run_analysis  = 1
+```
+
+Each pipeline's own master has finer switches. For example
+`scripts/02_analysis/00_master_analysis.do`:
+
+```stata
+local do_balance      = 1
+local do_descriptives = 1
+local do_warehouse    = 1   // estimate everything into the results warehouse
+local do_tables       = 1   // tables, read from the warehouse
+local do_figures      = 1
+local do_robustness   = 1
 ```
 
 This allows you to quickly iterate on specific parts without re-running everything.
+
+### The three pipelines
+
+Each pipeline reads files from disk and writes files to disk, so each one runs on its
+own in a fresh Stata session. You do not have to re-clean in order to re-run a
+regression.
+
+```text
+data/raw/<round>/survey.csv
+  -> 00_cleaning   -> data/clean/<round>/clean_<round>.dta
+  -> 01_construct  -> data/final/analysis_data.dta
+  -> 02_analysis   -> outputs/results/results_warehouse.dta
+                      -> outputs/tables/*.tex, outputs/figures/*.pdf
+```
+
+**Cleaning** is organised by survey topic, inside one folder per round. Each file in
+`00_cleaning/01_baseline/` pulls only its own columns out of the round's data
+(`use id income* using ...`), cleans them, and saves its own file; `99_merge_modules.do`
+joins them back together on the ID. That is what makes a long cleaning stage manageable:
+a change to the livestock module cannot disturb the savings module, and two people can
+clean two topics at once without a merge conflict.
+
+**Construct** runs once over all rounds stacked together, not once per round. If an
+asset index were built separately at baseline and at endline, a difference between the
+rounds could be the measure drifting rather than a real change. Building it once makes
+that impossible.
+
+**Analysis** takes its specification from `02_analysis/_specs.do`: controls, fixed
+effects, clustering, and one macro per outcome family from the pre-analysis plan. Table
+file names map to PAP table numbers, so a revision to the PAP is a one-file edit.
+
+Estimation and presentation are kept apart. `03_results_warehouse.do` runs every
+pre-specified regression once and stores the numbers in a single tidy dataset,
+`outputs/results/results_warehouse.dta`: one row per outcome per specification, with the
+coefficient, standard error, p-value, confidence interval, N and control mean. The
+tables and the coefficient plot read that dataset instead of re-estimating, so the same
+number appears in a table, a figure and a report without any regression being run twice.
+
+### Adding a survey round or a cleaning module
+
+Nothing lists the rounds or the modules: the folders do.
+
+**A new cleaning module**: add a do-file to the round's folder, numbered between 02 and
+98, e.g. `scripts/00_cleaning/01_baseline/06_livestock.do`. It must save `livestock.dta`
+(the file name and the dataset name have to match). The next run picks it up and merges
+it.
+
+**A new round**: copy an existing round folder to the next number, e.g.
+`scripts/00_cleaning/02_midline/`, put that round's export at
+`data/raw/midline/survey.csv`, and edit the copied files for whatever changed in the
+instrument. A round with no raw data yet is skipped automatically and listed in the log.
 
 ----------------------------------------------------------------------------------------
 
@@ -281,7 +371,7 @@ Now you can run:
 ```bash
 just stata-setup                    # One-time setup (install setroot + packages)
 just stata-run                      # Run the full pipeline
-just stata-script 01_data_cleaning  # Run a single script
+just stata-script 00_cleaning/01_baseline/03_income  # Run a single do-file
 just stata-config                   # Show your Stata configuration
 just help                           # See available commands
 ```
@@ -317,7 +407,7 @@ For interactive Stata execution in VS Code (similar to Ctrl+D workflow):
 1. Install the
    [vscode-stata](https://marketplace.visualstudio.com/items?itemName=kylebutts.vscode-stata)
    extension
-2. Test with demo files in `do_files/demo/`
+2. Test with demo files in `scripts/demo/`
 3. Select the nbstata kernel at `.venv/Scripts/python.exe` (Windows) or
    `.venv/bin/python` (macOS/Linux)
 
@@ -331,18 +421,24 @@ changed files:
 
 ```bash
 just stata-build        # Build with dependency tracking
-just stata-data         # Build only data pipeline
-just stata-analysis     # Build only analysis
+just stata-data         # Build only the data pipelines (cleaning + construct)
+just stata-analysis     # Build only the analysis
 just stata-clean        # Clean all outputs
+
+# Or call scons directly for a single pipeline or round
+scons cleaning          # Cleaning only
+scons construct         # Construct only
+scons tables figures    # Analysis outputs only
+scons clean-baseline    # Only the baseline round's cleaning
 ```
 
 The `SConstruct` file defines dependencies between do-files and their outputs. When you
-modify `01_data_cleaning.do`, scons knows to re-run downstream scripts but not unrelated
-ones.
+modify `00_cleaning/01_baseline/03_income.do`, scons rebuilds that module, the merge
+that depends on it, and everything downstream, but leaves the other modules alone.
 
 > [!NOTE]
-> For most projects, the simple `00_run.do` approach is sufficient. Only adopt scons if
-> you have genuinely slow builds that would benefit from incremental rebuilding.
+> For most projects, the simple `run.do` approach is sufficient. Only adopt scons if you
+> have genuinely slow builds that would benefit from incremental rebuilding.
 
 ----------------------------------------------------------------------------------------
 
@@ -367,14 +463,25 @@ just stata-install-packages
 
 Packages are listed in `.config/stata/stata_requirements.txt`.
 
-### Code Quality with stata_linter
+### Code Quality with the Stata linter
+
+Checks your do-files against the [DIME Analytics Stata Style
+Guide](https://worldbank.github.io/dime-data-handbook/coding.html). The command is
+`lint`, which ships with the `repkit` package installed by `just stata-setup`.
 
 ```bash
-just lint-stata                                    # Lint all do-files
-just lint-stata-file do_files/01_data_cleaning.do  # Lint specific file
+just stata-check-linter                           # Is the linter ready to run?
+just lint-stata                                   # Lint every do-file folder
+just lint-stata-file scripts/00_cleaning/01_baseline/03_income.do   # Lint one file
 ```
 
-Reports saved to `logs/stata_linter_report.xlsx`.
+Reports are saved as `logs/lint_<folder>.xlsx`, one per folder.
+
+> [!NOTE]
+> `lint` is a Python program behind a Stata command, so it needs `pandas` and
+> `openpyxl`. Both are in the project's `uv` environment, and
+> `.config/stata/lint_project.do` points Stata at it. If the linter complains about a
+> missing package, run `uv sync`.
 
 ### IPA Visualizations (for IPA Staff)
 
@@ -384,17 +491,6 @@ github install PovertyAction/ipaplots
 ```
 
 The template automatically uses IPA branding when `ipaplots` is available.
-
-----------------------------------------------------------------------------------------
-
-## Contributing and Pull Requests
-
-The repository has four pull request templates: code fix / maintenance (the default),
-data cleaning, analysis, and programs.
-[.github/CONTRIBUTING.md](.github/CONTRIBUTING.md) explains how to choose one, what to
-run before requesting review, what human and AI reviewers check, and how reviewers
-report test results. [.github/PR_GUIDELINES.md](.github/PR_GUIDELINES.md) explains how
-to write the PR description, for people and AI agents.
 
 ----------------------------------------------------------------------------------------
 
@@ -412,6 +508,17 @@ to write the PR description, for people and AI agents.
 **Batch mode issues:**
 
 - Ensure your Stata license supports batch processing
+
+## Contributing and Pull Requests
+
+The repository has four pull request templates: code fix / maintenance (the default),
+data cleaning, analysis, and programs.
+[.github/CONTRIBUTING.md](.github/CONTRIBUTING.md) explains how to choose one, what to
+run before requesting review, what human and AI reviewers check, and how reviewers
+report test results. [.github/PR_GUIDELINES.md](.github/PR_GUIDELINES.md) explains how
+to write the PR description, for people and AI agents.
+
+----------------------------------------------------------------------------------------
 
 ## Acknowledgments and References
 

@@ -38,7 +38,7 @@ dev = [
 testpaths = ["tests"]
 addopts = "-ra"
 # report helper scripts are plain modules, not a package
-pythonpath = ["reports"]
+pythonpath = ["reports/templates"]
 
 [tool.ruff]
 line-length = 88
@@ -91,7 +91,8 @@ docstring-code-line-length = 88
 
 [tool.codespell]
 builtin = "clear,rare,informal,usage,code,names"
-ignore-words-list = "jupyter,ipa,master,missings,hist,claus,ttest"
+# "masters" = the pipelines' master do-files; "mata" = Stata's Mata language
+ignore-words-list = "jupyter,ipa,master,masters,mata,missings,hist,claus,ttest"
 skip = "uv.lock"
 
 [tool.ty.src]
@@ -100,4 +101,4 @@ include = ["reports", "tests"]
 
 [tool.ty.environment]
 # report helper scripts are plain modules, not a package (same as pytest)
-extra-paths = ["reports"]
+extra-paths = ["reports/templates"]

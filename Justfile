@@ -6,7 +6,7 @@
 #   just get-started           - Setup project environment
 #   just stata-setup           - One-time Stata setup (install setroot + packages)
 #   just stata-run             - Run the full analysis pipeline
-#   just stata-script <name>   - Run a single script (e.g., 01_data_cleaning)
+#   just stata-script <path>   - Run one file, e.g. 00_cleaning/01_baseline/03_income
 #   just stata-config          - Show Stata configuration
 #   just                       - List all available commands
 # ==============================================================================
@@ -112,15 +112,59 @@ stata-do dofile:
 [group("stata")]
 [windows]
 stata-run:
-    @Start-Process -FilePath "{{ stata_cmd }}" -ArgumentList '{{ stata_mode }}', 'do', 'do_files/00_run.do' -Wait -NoNewWindow -PassThru ; $log = Get-Content 00_run.log -Tail 40 ; $log ; if ($p.ExitCode -ne 0) { exit $p.ExitCode } ; if ($log -match '^\s*r\(\d+\);') { exit 1 }
+    @$p = Start-Process -FilePath "{{ stata_cmd }}" -ArgumentList '{{ stata_mode }}', 'do', 'scripts/run.do' -Wait -NoNewWindow -PassThru ; $log = Get-Content logs/run.log -Tail 40 ; $log ; if ($log -match '^\s*r\(\d+\);') { exit 1 } ; if ($p.ExitCode -ne 0) { exit $p.ExitCode }
 
 # Run traditional Stata master do-file (the main way to run your analysis)
 [group("stata")]
 [unix]
 stata-run:
     @echo "Running Stata analysis pipeline..."
-    "{{ stata_cmd }}" {{ stata_options }} {{ stata_mode }} do "do_files/00_run.do"
-    @echo "Pipeline running. Check the log file: 00_run.log"
+    "{{ stata_cmd }}" {{ stata_options }} {{ stata_mode }} do "scripts/run.do"
+    @echo "Pipeline finished. Check the log file: logs/run.log"
+
+
+# Run the cleaning pipeline only (raw -> clean, one topic module at a time)
+# Optionally pass a single round: just stata-clean-data baseline
+[group("stata")]
+[windows]
+stata-clean-data round="":
+    @echo "Running cleaning pipeline {{ round }}..."
+    @& "{{ stata_cmd }}" {{ stata_options }} {{ stata_mode }} do "scripts/run.do" "00_cleaning/00_master_cleaning" "{{ round }}"
+
+# Run the cleaning pipeline only (raw -> clean, one topic module at a time)
+[group("stata")]
+[unix]
+stata-clean-data round="":
+    @echo "Running cleaning pipeline {{ round }}..."
+    "{{ stata_cmd }}" {{ stata_options }} {{ stata_mode }} do "scripts/run.do" "00_cleaning/00_master_cleaning" "{{ round }}"
+
+# Run the construct pipeline only (clean rounds -> panel -> analysis data)
+[group("stata")]
+[windows]
+stata-construct:
+    @echo "Running construct pipeline..."
+    @& "{{ stata_cmd }}" {{ stata_options }} {{ stata_mode }} do "scripts/run.do" "01_construct/00_master_construct"
+
+# Run the construct pipeline only (clean rounds -> panel -> analysis data)
+[group("stata")]
+[unix]
+stata-construct:
+    @echo "Running construct pipeline..."
+    "{{ stata_cmd }}" {{ stata_options }} {{ stata_mode }} do "scripts/run.do" "01_construct/00_master_construct"
+
+# Run the analysis pipeline only (analysis data -> warehouse -> tables and figures)
+[group("stata")]
+[windows]
+stata-analyse:
+    @echo "Running analysis pipeline..."
+    @& "{{ stata_cmd }}" {{ stata_options }} {{ stata_mode }} do "scripts/run.do" "02_analysis/00_master_analysis"
+
+# Run the analysis pipeline only (analysis data -> warehouse -> tables and figures)
+[group("stata")]
+[unix]
+stata-analyse:
+    @echo "Running analysis pipeline..."
+    "{{ stata_cmd }}" {{ stata_options }} {{ stata_mode }} do "scripts/run.do" "02_analysis/00_master_analysis"
 
 # Run one-time project setup (install setroot and packages)
 [group("stata")]
@@ -136,19 +180,21 @@ stata-setup: setup
     @echo "Running one-time project setup..."
     "{{ stata_cmd }}" {{ stata_options }} {{ stata_mode }} do "setup.do"
 
-# Run a single analysis script via the runner (e.g. just stata-script 01_data_cleaning)
+# Run a single analysis script via the runner
+# (e.g. just stata-script 00_cleaning/01_baseline/03_income)
 [group("stata")]
 [windows]
 stata-script script:
     @echo "Running script: {{ script }}"
-    @& "{{ stata_cmd }}" {{ stata_options }} {{ stata_mode }} do "do_files/00_run.do" "{{ script }}"
+    @& "{{ stata_cmd }}" {{ stata_options }} {{ stata_mode }} do "scripts/run.do" "{{ script }}"
 
-# Run a single analysis script via the runner (e.g. just stata-script 01_data_cleaning)
+# Run a single analysis script via the runner
+# (e.g. just stata-script 00_cleaning/01_baseline/03_income)
 [group("stata")]
 [unix]
 stata-script script:
     @echo "Running script: {{ script }}"
-    "{{ stata_cmd }}" {{ stata_options }} {{ stata_mode }} do "do_files/00_run.do" "{{ script }}"
+    "{{ stata_cmd }}" {{ stata_options }} {{ stata_mode }} do "scripts/run.do" "{{ script }}"
 
 # ==============================================================================
 # SETUP & INSTALLATION
@@ -274,7 +320,7 @@ fmt:
 [windows]
 lint-stata:
     @echo "Linting Stata do-files..."
-    @& "{{ stata_cmd }}" {{ stata_options }} {{ stata_mode }} "stata_linter, path(do_files) excel(logs/stata_linter_report.xlsx) replace"
+    @& "{{ stata_cmd }}" {{ stata_options }} {{ stata_mode }} "stata_linter, path(scripts) excel(logs/stata_linter_report.xlsx) replace"
     @echo "Stata linting report saved to: logs/stata_linter_report.xlsx"
 
 # Lint Stata code with stata_linter
@@ -282,7 +328,7 @@ lint-stata:
 [unix]
 lint-stata:
     @echo "Linting Stata do-files..."
-    @"{{ stata_cmd }}" {{ stata_options }} {{ stata_mode }} "stata_linter, path(do_files) excel(logs/stata_linter_report.xlsx) replace"
+    @"{{ stata_cmd }}" {{ stata_options }} {{ stata_mode }} "stata_linter, path(scripts) excel(logs/stata_linter_report.xlsx) replace"
     @echo "Stata linting report saved to: logs/stata_linter_report.xlsx"
 
 # Lint specific Stata file
@@ -362,10 +408,19 @@ data-info:
 
 # Run data quality checks
 [group("stata")]
+[windows]
 data-check:
     @echo "Running data quality checks..."
-    @{{ stata_cmd }} {{ stata_options }} {{ stata_mode }} do "do_files/01_data_cleaning.do"
-    @echo "Check logs/01_data_cleaning.log for results"
+    @& "{{ stata_cmd }}" {{ stata_options }} {{ stata_mode }} do "scripts/run.do" "00_cleaning/00_master_cleaning"
+    @echo "Check logs/cleaning_<round>.log for results"
+
+# Run data quality checks
+[group("stata")]
+[unix]
+data-check:
+    @echo "Running data quality checks..."
+    "{{ stata_cmd }}" {{ stata_options }} {{ stata_mode }} do "scripts/run.do" "00_cleaning/00_master_cleaning"
+    @echo "Check logs/cleaning_<round>.log for results"
 
 # Generate only tables (no figures)
 [group("scons")]
