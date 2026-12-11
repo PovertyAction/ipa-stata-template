@@ -80,10 +80,9 @@ Reviews have two parts. They check different things, and neither replaces the ot
 
 The lanes below apply to any AI reviewer:
 
-- **Claude Code:** the Claude Code Review workflow runs on every PR, but it runs the
-  generic `/code-review` and does not read the lanes, so it does not check seeds, data
-  safety, or changes in N. To ask for a review that follows the lanes, comment on the
-  PR: `@claude review this PR using the AI review lanes in .github/CONTRIBUTING.md`.
+- **Claude Code:** no review runs automatically. To ask for a review that follows the
+  lanes, comment on the PR:
+  `@claude review this PR using the AI review lanes in .github/CONTRIBUTING.md`.
 - **GitHub Copilot:** add Copilot as a reviewer from the PR's Reviewers menu. Copilot
   code review reads repository instructions from `.github/copilot-instructions.md`, not
   from this file, so this repository does not yet point Copilot to the lanes.
