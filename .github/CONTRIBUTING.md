@@ -151,7 +151,8 @@ the body of your GitHub review: Approve if everything worked, Request changes ot
 With the GitHub CLI:
 
 ```bash
-gh pr review <number> --request-changes --body-file <filled-report>.md
+gh pr review <number> --approve --body-file <filled-report>.md          # every step worked
+gh pr review <number> --request-changes --body-file <filled-report>.md  # something failed
 ```
 
 The report has one row per numbered step in the PR's How to Test section, marked worked,
