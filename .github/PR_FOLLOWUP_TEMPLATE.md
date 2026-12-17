@@ -1,7 +1,8 @@
 <!--
 PR FOLLOW-UP REPORT. Use after testing a PR, to confirm what worked or report issues before merging.
 Post it as the body of your GitHub review: Approve if everything worked, Request changes otherwise.
-With the GitHub CLI: gh pr review <number> --request-changes --body-file <filled-report>.md
+With the GitHub CLI, if every step worked: gh pr review <number> --approve --body-file <filled-report>.md
+If something failed: gh pr review <number> --request-changes --body-file <filled-report>.md
 AI agents can fill this from the reviewer's test run; see .github/PR_GUIDELINES.md and .github/CONTRIBUTING.md.
 Never paste survey data, respondent names, IDs, phone numbers, or GPS coordinates here.
 -->

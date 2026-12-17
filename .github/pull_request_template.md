@@ -3,9 +3,10 @@
 TEMPLATE: Code fix / maintenance (default). Use for bug fixes, refactors, tooling,
 dependencies, and documentation.
 
-Data cleaning, analysis, or programs work? Switch template before filling this in:
-  - Add ?template=data-cleaning.md, ?template=analysis.md, or ?template=programs.md to the end of the PR URL, or
-  - Run: gh pr create --template data-cleaning.md
+Other templates for this repository (for example, data cleaning or analysis) are listed
+in .github/CONTRIBUTING.md, section "Choose a PR Template". To switch, before filling this in:
+  - Add ?template=<file>.md to the end of the PR URL, or
+  - Run: gh pr create --template <file>.md
 
 Text inside these comment markers is guidance and stays hidden in the posted PR.
 Never paste survey data, respondent names, IDs, phone numbers, or GPS coordinates here.
@@ -73,7 +74,8 @@ Add any choice that is not obvious from the code. Technical terms are fine here.
 
 - [ ] Full pipeline or test suite runs end to end
 - [ ] Linter run on changed files
-- [ ] Pre-commit hooks pass (`pre-commit run --all-files`)
+- [ ] All checks pass (commands in `.github/CONTRIBUTING.md`, section "Before Requesting
+  Review")
 - [ ] New dependencies declared in the project's requirements file, or none added
 - [ ] Documentation updated (README, `docs/`, code comments), or not needed
 
