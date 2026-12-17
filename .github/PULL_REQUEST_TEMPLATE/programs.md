@@ -88,7 +88,7 @@ Add any choice that is not obvious from the code. Technical terms are fine here.
   `just stata-setup` (not added to `ado/` by hand) <!-- lang: stata -->
 - [ ] Stata linter run on changed do-files (`just lint-stata-file <file>`); CI does not
   run it <!-- lang: stata -->
-- [ ] Pre-commit hooks pass (`pre-commit run --all-files`)
+- [ ] Pre-commit hooks pass (`just check`)
 
 ## For Reviewers
 

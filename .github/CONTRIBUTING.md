@@ -66,7 +66,7 @@ Test":
 just stata-run                          # Full pipeline from do_files/00_run.do
 grep -nE '^r\([0-9]+\);' logs/*.log     # Stata error codes in the logs
 just lint-stata-file do_files/<file>.do # Stata linter (not run in CI)
-pre-commit run --all-files              # Markdown, spelling, YAML, Python checks (also run in CI)
+just check                              # Git hooks: markdown, spelling, YAML, Python (also run in CI)
 ```
 
 ## Review a PR
@@ -170,14 +170,28 @@ wrap over several lines, so the marker can sit on a line of its own. Replace eac
 item whole, the Stata entries in the lane table above, and the Stata paths in
 [PR_GUIDELINES.md](PR_GUIDELINES.md).
 
-  | Item            | Stata (this repository)                    | R                                                    | Python                                                   |
-  | :-------------- | :----------------------------------------- | :--------------------------------------------------- | :------------------------------------------------------- |
-  | Run pipeline    | `just stata-run`                           | the repository's `just` recipe or master `Rscript`   | the repository's `just` recipe or `uv run python <main>` |
-  | Linter          | `just lint-stata-file <file>` (local only) | `lintr`, `styler`                                    | `ruff` (already in pre-commit)                           |
-  | Key checks      | `isid`, `verify_keys`, `datasignature`     | `anyDuplicated()`, `assertr`, `janitor::get_dupes()` | `DataFrame.duplicated()`, `pandera`, `assert`            |
-  | Package list    | `.config/stata/stata_requirements.txt`     | `renv.lock`                                          | `pyproject.toml`, `uv.lock`                              |
-  | Log error check | `grep -nE '^r\([0-9]+\);' logs/*.log`      | errors and warnings in the console or `sink()` log   | tracebacks in the logging output                         |
-  | Missing values  | extended missing values `.d .r .n .o .s`   | `NA`, `haven::tagged_na()`                           | `pd.NA` with documented codes                            |
-  | Seed            | `set seed`                                 | `set.seed()`                                         | `numpy.random.default_rng(seed)`                         |
+  | Item            | Stata (this repository)                    | R (`ipa-R-template`)                                        | Python (`ipa-python-template`)                          |
+  | :-------------- | :----------------------------------------- | :---------------------------------------------------------- | :------------------------------------------------------ |
+  | Run pipeline    | `just stata-run`                           | `just r-run`; one script: `just r-script <name>`            | no pipeline: run the changed script, notebook, or tests |
+  | Run all checks  | `just check` (prek)                        | `just check-all` (hooks and `rv sync --locked`)             | `uv run pre-commit run --all-files`                     |
+  | Linter          | `just lint-stata-file <file>` (local only) | `just lint-r` (jarl), `just fmt-r` (air)                    | `just lint-py` (ruff)                                   |
+  | Key checks      | `isid`, `verify_keys`, `datasignature`     | `verify_keys()` in `R_scripts/functions.R`                  | `DataFrame.duplicated()`, `pandera`, `assert`           |
+  | Package list    | `.config/stata/stata_requirements.txt`     | `rproject.toml`, `rv.lock`                                  | `pyproject.toml`, `uv.lock`                             |
+  | Log error check | `grep -nE '^r\([0-9]+\);' logs/*.log`      | `grep -n "Pipeline completed successfully" logs/00_run.log` | tracebacks in the console or logging output             |
+  | Missing values  | extended missing values `.d .r .n .o .s`   | `NA`, `haven::tagged_na()`                                  | `pd.NA` with documented codes                           |
+  | Seed            | `set seed`                                 | `set.seed()`                                                | `numpy.random.default_rng(seed)`                        |
 
-Confirm the R and Python commands against each repository's `justfile` when porting.
+The R and Python commands were checked against each repository's `Justfile` in December
+2026. Confirm them again when porting.
+
+### Keep the Three Templates in Sync
+
+Each template keeps its own copy of these files, adapted to its language. When a PR
+changes the default template, [PR_GUIDELINES.md](PR_GUIDELINES.md),
+[PR_FOLLOWUP_TEMPLATE.md](PR_FOLLOWUP_TEMPLATE.md), or the review lanes in this file:
+
+1. Open the matching PR in `ipa-R-template` and `ipa-python-template`, or an issue there
+   that links to this PR.
+2. Copy the default template (`pull_request_template.md`) unchanged; it must stay
+   identical in all three repositories.
+3. Link the R and Python PRs or issues in this PR's Notes section.
